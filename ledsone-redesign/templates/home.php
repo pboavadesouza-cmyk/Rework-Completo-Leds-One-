@@ -40,9 +40,7 @@ if ( ! $lo_fonte ) {
 	$lo_list  = wc_get_products( array( 'status' => 'publish', 'limit' => 1, 'category' => array( 'fonte-blindada' ) ) );
 	$lo_fonte = $lo_list ? $lo_list[0] : null;
 }
-if ( $lo_fonte && $lo_fonte->get_image_id() ) {
-	$lo_fonte_img = esc_url( wp_get_attachment_image_url( $lo_fonte->get_image_id(), 'woocommerce_single' ) );
-}
+// A foto do slide de fontes é sempre a fonte sem fundo da Biblioteca de Mídia (as fotos de produto têm fundo branco).
 
 /* Ordem do carrossel: cupom primeiro. */
 $lo_slides = array(

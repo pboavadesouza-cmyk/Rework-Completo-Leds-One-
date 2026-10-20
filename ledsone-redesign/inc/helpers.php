@@ -90,11 +90,58 @@ function lo_rd_main_categories() {
 function lo_rd_extra_categories() {
 	return array(
 		array( 'slug' => 'interone', 'label' => 'Linha INTERONE', 'icon' => 'chip' ),
-		array( 'slug' => 'ferramenta', 'label' => 'Ferramentas', 'icon' => 'grid' ),
-		array( 'slug' => 'borda-de-aluminio', 'label' => 'Bordas de alumínio', 'icon' => 'grid' ),
-		array( 'slug' => 'isolantes', 'label' => 'Isolantes', 'icon' => 'grid' ),
-		array( 'slug' => 'decoracoes-em-led', 'label' => 'Decorações em LED', 'icon' => 'grid' ),
+		array( 'slug' => 'ferramenta', 'label' => 'Ferramentas', 'icon' => 'tool' ),
+		array( 'slug' => 'borda-de-aluminio', 'label' => 'Bordas de alumínio', 'icon' => 'border' ),
+		array( 'slug' => 'isolantes', 'label' => 'Isolantes', 'icon' => 'tape' ),
+		array( 'slug' => 'decoracoes-em-led', 'label' => 'Decorações em LED', 'icon' => 'sparkle' ),
 	);
+}
+
+/**
+ * Imagem ou ícone coerente com a categoria (inclui subcategorias e categorias extras).
+ * Retorna array( 'img' => nome da imagem ou '', 'icon' => nome do ícone ).
+ */
+function lo_rd_term_visual( $term ) {
+	$slugs = array( $term->slug );
+	foreach ( get_ancestors( $term->term_id, 'product_cat' ) as $anc_id ) {
+		$anc = get_term( $anc_id, 'product_cat' );
+		if ( $anc && ! is_wp_error( $anc ) ) {
+			$slugs[] = $anc->slug;
+		}
+	}
+	$hay = strtolower( remove_accents( implode( ' ', $slugs ) . ' ' . $term->name ) );
+	$images = array(
+		'interone'  => array( 'z3u-160', 'chip' ),
+		'fonte'     => array( 'cat-fontes', 'power' ),
+		'mangueira' => array( 'cat-neon', 'neon' ),
+		'neon'      => array( 'cat-neon', 'neon' ),
+		'fita-de'   => array( 'cat-fitas', 'strip' ),
+		'fita de'   => array( 'cat-fitas', 'strip' ),
+		'modulo'    => array( 'cat-modulos', 'module' ),
+	);
+	// Fonte chaveada é outro tipo de fonte: usa ícone em vez da foto da fonte blindada.
+	if ( false !== strpos( $hay, 'chaveada' ) ) {
+		return array( 'img' => '', 'icon' => 'power' );
+	}
+	foreach ( $images as $key => $visual ) {
+		if ( false !== strpos( $hay, $key ) ) {
+			return array( 'img' => $visual[0], 'icon' => $visual[1] );
+		}
+	}
+	$icons = array(
+		'ferramenta' => 'tool',
+		'alicate'    => 'tool',
+		'borda'      => 'border',
+		'isolante'   => 'tape',
+		'decorac'    => 'sparkle',
+		'natal'      => 'sparkle',
+	);
+	foreach ( $icons as $key => $icon ) {
+		if ( false !== strpos( $hay, $key ) ) {
+			return array( 'img' => '', 'icon' => $icon );
+		}
+	}
+	return array( 'img' => '', 'icon' => 'bolt' );
 }
 
 function lo_rd_cat_link( $slug ) {
@@ -137,6 +184,10 @@ function lo_rd_svg_defs() {
 		<symbol id="lo-i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Zm4 5h8m-8 3h5"/></symbol>
 		<symbol id="lo-i-lock" viewBox="0 0 24 24"><path d="M6 11h12v10H6V11Zm3 0V8a3 3 0 0 1 6 0v3"/></symbol>
 		<symbol id="lo-i-card" viewBox="0 0 24 24"><path d="M3 6h18v12H3V6Zm0 4h18M7 15h4"/></symbol>
+		<symbol id="lo-i-tool" viewBox="0 0 24 24"><path d="M8.5 3 11 9.5M15.5 3 13 9.5M14 11.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM10.8 13.2 7 21m6.2-7.8L17 21"/></symbol>
+		<symbol id="lo-i-border" viewBox="0 0 24 24"><path d="M3 6h4v11h10V6h4M3 6v13h18V6"/></symbol>
+		<symbol id="lo-i-tape" viewBox="0 0 24 24"><path d="M12 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM12 18h9v-3"/></symbol>
+		<symbol id="lo-i-sparkle" viewBox="0 0 24 24"><path d="M10 3l1.8 4.7 4.7 1.8-4.7 1.8L10 16l-1.8-4.7-4.7-1.8 4.7-1.8L10 3ZM18 14l.9 2.1 2.1.9-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14Z"/></symbol>
 	</defs></svg>
 	<?php
 }

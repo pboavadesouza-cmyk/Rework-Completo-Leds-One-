@@ -164,6 +164,7 @@ function lo_rd_render_archive_hero() {
 	$title   = 'Todos os produtos';
 	$text    = 'Módulos INTERONE, fitas, neon, fontes e acessórios para o seu projeto de comunicação visual.';
 	$img     = 'cat-modulos';
+	$hero_icon = 'grid';
 	$crumb   = '';
 
 	if ( is_product_category() || is_product_tag() ) {
@@ -181,6 +182,12 @@ function lo_rd_render_archive_hero() {
 					$text = $cat['desc'] . '.';
 				}
 			}
+		}
+		// Subcategorias e categorias extras: imagem do próprio tipo de produto, ou um ícone quando não houver foto adequada.
+		if ( ! in_array( $term->slug, wp_list_pluck( lo_rd_main_categories(), 'slug' ), true ) ) {
+			$lo_visual = lo_rd_term_visual( $term );
+			$img       = $lo_visual['img'];
+			$hero_icon = $lo_visual['icon'];
 		}
 		if ( 'interone' === $term->slug ) {
 			$title = 'Linha INTERONE';
@@ -210,7 +217,11 @@ function lo_rd_render_archive_hero() {
 					<h1><?php echo esc_html( $title ); ?></h1>
 					<p><?php echo esc_html( $text ); ?></p>
 				</div>
+				<?php if ( $img ) : ?>
 				<img src="<?php echo lo_rd_img( $img ); // phpcs:ignore WordPress.Security.EscapeOutput ?>" alt="" aria-hidden="true">
+				<?php else : ?>
+				<span class="lo-category-hero-mark" aria-hidden="true"><?php echo lo_rd_icon( $hero_icon ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+				<?php endif; ?>
 			</div>
 		</section>
 	</div>
