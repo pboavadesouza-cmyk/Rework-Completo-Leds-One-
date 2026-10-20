@@ -97,7 +97,7 @@ function lo_rd_render_header() {
 		<div class="lo-topbar"><div class="lo-wrap">
 			<span><i class="lo-status-dot"></i> DISTRIBUIDOR EXCLUSIVO INTERONE</span>
 			<span>Frete grátis em compras a partir de <b>R$ 2.000</b></span>
-			<a href="<?php echo lo_rd_wa_url(); ?>" target="_blank" rel="noopener">Atendimento seg. a sex., 8h às 18h</a>
+			<a href="<?php echo lo_rd_wa_url(); ?>" target="_blank" rel="noopener">Atendimento seg. a sex. 8h às 18h, sáb. até 12h</a>
 		</div></div>
 		<header>
 			<div class="lo-wrap lo-header-main">
@@ -330,7 +330,7 @@ function lo_rd_render_footer() {
 			<div>
 				<h3>Vamos conversar</h3>
 				<a href="<?php echo lo_rd_wa_url(); ?>" target="_blank" rel="noopener">WhatsApp <?php echo esc_html( LO_RD_WA_LABEL ); ?> ↗</a>
-				<p>Atendimento de segunda a sexta,<br>das 8h às 18h.</p>
+				<p>Atendimento de segunda a sexta,<br>das 8h às 18h, e sábado até 12h.</p>
 				<p>Av. Prudente de Morais, 493 - 02<br>Zona 7 · Maringá, PR</p>
 				<span class="lo-payment-label">PAGAMENTO: PIX · VISA · MASTERCARD · ELO</span>
 			</div>
@@ -391,7 +391,7 @@ function lo_rd_render_contact_page() {
 				<div>
 					<div class="lo-eyebrow">FALE COM A LEDS ONE</div>
 					<h1>Vamos iluminar <br><em>o seu projeto?</em></h1>
-					<p>Tire dúvidas sobre produtos, peça orçamento para grandes quantidades ou acompanhe o seu pedido. Nossa equipe responde de segunda a sexta, das 8h às 18h.</p>
+					<p>Tire dúvidas sobre produtos, peça orçamento para grandes quantidades ou acompanhe o seu pedido. Nossa equipe responde de segunda a sexta, das 8h às 18h, e aos sábados até 12h.</p>
 					<div class="lo-contact-ctas">
 						<a class="lo-button lo-leaf" href="<?php echo lo_rd_wa_url( $wa_text ); ?>" target="_blank" rel="noopener"><?php echo lo_rd_icon( 'wa' ); ?> Chamar no WhatsApp <?php echo lo_rd_icon( 'arrow' ); ?></a>
 						<a class="lo-contact-mail" href="<?php echo esc_url( 'mailto:' . $email ); ?>"><?php echo lo_rd_icon( 'mail' ); ?> Enviar e-mail</a>
@@ -431,8 +431,8 @@ function lo_rd_render_contact_page() {
 		<div class="lo-contact-card">
 			<span class="lo-card-icon"><?php echo lo_rd_icon( 'clock' ); ?></span>
 			<span class="lo-card-label">Horário de atendimento</span>
-			<b>Segunda a sexta</b>
-			<small>Das 8h às 18h</small>
+			<b>Segunda a sábado</b>
+			<small>Seg. a sex. das 8h às 18h · sáb. até 12h</small>
 			<span class="lo-card-go lo-open-inline" data-lo-open-inline></span>
 		</div>
 	</section>

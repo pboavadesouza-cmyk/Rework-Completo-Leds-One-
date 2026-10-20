@@ -174,7 +174,7 @@ function lo_rd_pdp_trust() {
 		<a class="lo-pdp-help" href="<?php echo lo_rd_wa_url( $text ); ?>" target="_blank" rel="noopener">
 			<?php echo lo_rd_icon( 'wa' ); ?>
 			<span>Dúvidas sobre este produto? <b>Fale com a gente</b></span>
-			<small>seg. a sex., 8h às 18h</small>
+			<small>seg. a sex. 8h às 18h · sáb. até 12h</small>
 		</a>
 	</div>
 	<?php

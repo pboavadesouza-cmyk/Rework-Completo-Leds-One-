@@ -243,7 +243,7 @@
 		var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
 		parts.forEach(function (p) { if (p.type === 'weekday') day = p.value; if (p.type === 'hour') hour = parseInt(p.value, 10); });
 	} catch (e) { return; }
-	var open = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(day) > -1 && hour >= 8 && hour < 18;
+	var open = (['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(day) > -1 && hour >= 8 && hour < 18) || (day === 'Sat' && hour >= 8 && hour < 12);
 	var text = open ? 'Atendimento aberto agora' : 'Fora do horário · respondemos no próximo dia útil';
 	if (box) {
 		box.querySelector('span').textContent = text;
