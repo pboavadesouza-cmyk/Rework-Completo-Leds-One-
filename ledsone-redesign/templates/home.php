@@ -1,12 +1,11 @@
 <?php
 /**
- * Home nova da LEDS ONE. Usa wp_head()/wp_footer(), então SEO (Rank Math), carrinho,
- * análises e demais plugins continuam funcionando normalmente.
+ * Desenvolvido por Paulo Sergio
+ * pboavadesouza@gmail.com
  */
 
 defined( 'ABSPATH' ) || exit;
 
-/* Produto por endereço (slug) e menor preço de uma categoria, sempre lidos do WooCommerce. */
 $lo_product_by_slug = function ( $slug ) {
 	$post = get_page_by_path( $slug, OBJECT, 'product' );
 	return $post ? wc_get_product( $post->ID ) : null;
@@ -40,9 +39,7 @@ if ( ! $lo_fonte ) {
 	$lo_list  = wc_get_products( array( 'status' => 'publish', 'limit' => 1, 'category' => array( 'fonte-blindada' ) ) );
 	$lo_fonte = $lo_list ? $lo_list[0] : null;
 }
-// A foto do slide de fontes é sempre a fonte sem fundo da Biblioteca de Mídia (as fotos de produto têm fundo branco).
 
-/* Ordem do carrossel: cupom primeiro. */
 $lo_slides = array(
 	array( 'type' => 'coupon', 'label' => 'Cupom ' . LO_RD_COUPON . ' — 10% de desconto' ),
 	array( 'type' => 'product', 'link' => $lo_z3u_link( '160' ), 'price' => $lo_display_price( $lo_z3u['160'] ), 'img' => lo_rd_img( 'z3u-160' ), 'label' => 'INTERONE / Z3U 160°', 'eyebrow' => 'ϟ &nbsp; INTERONE ORIGINAL. EXCLUSIVO LEDS ONE.', 'title' => 'Seu projeto <br>merece <em>brilhar <br>mais.</em>', 'text' => 'Módulo Samsung INTERONE Z3U: tecnologia coreana para dar vida à sua comunicação visual.', 'cta' => 'Conhecer o Z3U 160°', 'specs' => array( 'IP68' => 'Proteção', '12V' => 'Alimentação', '160°' => 'Ângulo de luz' ), 'word' => 'ORIGINAL <br>INTERONE.', 'float' => array( 'LED Samsung original', '5 anos de garantia' ) ),
@@ -61,7 +58,6 @@ $lo_products = wc_get_products( array(
 	'orderby'    => 'popularity',
 	'order'      => 'DESC',
 ) );
-// Em estoque primeiro; os sem estoque continuam aparecendo, só que no fim.
 usort( $lo_products, function ( $a, $b ) {
 	return (int) ! $a->is_in_stock() - (int) ! $b->is_in_stock();
 } );
@@ -92,7 +88,7 @@ usort( $lo_products, function ( $a, $b ) {
 						<input id="lo-coupon-code" value="<?php echo esc_attr( LO_RD_COUPON ); ?>" readonly>
 						<button class="lo-button lo-leaf" id="lo-copy-coupon" type="button">Copiar cupom</button>
 					</div>
-					<a class="lo-text-link lo-coupon-shop" href="#lo-catalogo">Escolher produtos <?php echo lo_rd_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+					<a class="lo-text-link lo-coupon-shop" href="#lo-catalogo">Escolher produtos <?php echo lo_rd_icon( 'arrow' ); ?></a>
 					<p class="lo-coupon-feedback" id="lo-coupon-feedback" role="status" aria-live="polite"></p>
 				</div>
 				<div class="lo-hero-visual lo-coupon-visual">
@@ -117,7 +113,7 @@ usort( $lo_products, function ( $a, $b ) {
 					<<?php echo $tag; ?>><?php echo wp_kses( $s['title'], $lo_allowed_title ); ?></<?php echo $tag; ?>>
 					<p><?php echo esc_html( $s['text'] ); ?></p>
 					<div class="lo-hero-ctas">
-						<a class="lo-button lo-leaf" href="<?php echo esc_url( $s['link'] ); ?>"><?php echo esc_html( $s['cta'] ); ?> <?php echo lo_rd_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+						<a class="lo-button lo-leaf" href="<?php echo esc_url( $s['link'] ); ?>"><?php echo esc_html( $s['cta'] ); ?> <?php echo lo_rd_icon( 'arrow' ); ?></a>
 					</div>
 					<div class="lo-hero-specs">
 						<?php foreach ( $s['specs'] as $v => $l ) : ?><span><b><?php echo esc_html( $v ); ?></b><?php echo esc_html( $l ); ?></span><?php endforeach; ?>
@@ -128,8 +124,8 @@ usort( $lo_products, function ( $a, $b ) {
 					<div class="lo-hero-word" aria-hidden="true"><?php echo wp_kses( $s['word'], array( 'br' => array() ) ); ?></div>
 					<div class="lo-product-stage">
 						<div class="lo-stage-label"><i class="lo-status-dot"></i> TECNOLOGIA QUE TRANSFORMA</div>
-						<img src="<?php echo $s['img']; // phpcs:ignore WordPress.Security.EscapeOutput -- já escapada. ?>" alt="<?php echo esc_attr( $s['label'] ); ?>" loading="lazy">
-						<div class="lo-stage-bottom"><span><?php echo esc_html( $s['label'] ); ?></span><?php echo lo_rd_icon( 'bolt' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+						<img src="<?php echo $s['img']; ?>" alt="<?php echo esc_attr( $s['label'] ); ?>" loading="lazy">
+						<div class="lo-stage-bottom"><span><?php echo esc_html( $s['label'] ); ?></span><?php echo lo_rd_icon( 'bolt' ); ?></div>
 					</div>
 					<?php if ( ! empty( $s['float'] ) ) : ?><div class="lo-floating-spec"><span>✓</span><div><?php echo esc_html( $s['float'][0] ); ?><small><?php echo esc_html( $s['float'][1] ); ?></small></div></div><?php endif; ?>
 					<div class="lo-price-float">
@@ -162,14 +158,14 @@ usort( $lo_products, function ( $a, $b ) {
 	</section>
 
 	<div class="lo-trust lo-wrap">
-		<div><?php echo lo_rd_icon( 'truck' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><b>Frete grátis</b><small>Em compras a partir de R$ 2.000</small></span></div>
-		<div><?php echo lo_rd_icon( 'shield' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><b>Garantia de 90 dias</b><small>5 anos nos módulos INTERONE</small></span></div>
-		<div><?php echo lo_rd_icon( 'bolt' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><b>Pix e cartão</b><small>Pagamento 100% seguro</small></span></div>
-		<a href="<?php echo lo_rd_wa_url(); // phpcs:ignore WordPress.Security.EscapeOutput ?>" target="_blank" rel="noopener"><?php echo lo_rd_icon( 'wa' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><b>Atendimento especializado</b><small>Seg. a sex., das 8h às 18h ↗</small></span></a>
+		<div><?php echo lo_rd_icon( 'truck' ); ?><span><b>Frete grátis</b><small>Em compras a partir de R$ 2.000</small></span></div>
+		<div><?php echo lo_rd_icon( 'shield' ); ?><span><b>Garantia de 90 dias</b><small>5 anos nos módulos INTERONE</small></span></div>
+		<div><?php echo lo_rd_icon( 'bolt' ); ?><span><b>Pix e cartão</b><small>Pagamento 100% seguro</small></span></div>
+		<a href="<?php echo lo_rd_wa_url(); ?>" target="_blank" rel="noopener"><?php echo lo_rd_icon( 'wa' ); ?><span><b>Atendimento especializado</b><small>Seg. a sex., das 8h às 18h ↗</small></span></a>
 	</div>
 
 	<section class="lo-shipping-campaign lo-wrap" aria-label="Frete grátis a partir de dois mil reais">
-		<div class="lo-shipping-icon"><?php echo lo_rd_icon( 'truck' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+		<div class="lo-shipping-icon"><?php echo lo_rd_icon( 'truck' ); ?></div>
 		<div class="lo-shipping-copy">
 			<div class="lo-eyebrow">SEU PROJETO VAI MAIS LONGE</div>
 			<h2>O brilho é seu. <br><em>O frete é por nossa conta.</em></h2>
@@ -178,7 +174,7 @@ usort( $lo_products, function ( $a, $b ) {
 		</div>
 		<div class="lo-shipping-action">
 			<span class="lo-shipping-stamp">FRETE <br><b>GRÁTIS</b><span>A PARTIR DE R$ 2.000</span></span>
-			<a class="lo-button lo-dark" href="#lo-catalogo">Escolher produtos <?php echo lo_rd_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+			<a class="lo-button lo-dark" href="#lo-catalogo">Escolher produtos <?php echo lo_rd_icon( 'arrow' ); ?></a>
 		</div>
 	</section>
 
@@ -191,7 +187,7 @@ usort( $lo_products, function ( $a, $b ) {
 			<?php foreach ( lo_rd_main_categories() as $n => $cat ) : $link = lo_rd_cat_link( $cat['slug'] ); if ( ! $link ) { continue; } ?>
 				<a href="<?php echo esc_url( $link ); ?>">
 					<span class="lo-category-index"><?php echo esc_html( sprintf( '%02d', $n + 1 ) ); ?></span>
-					<img src="<?php echo lo_rd_img( $cat['img'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>" alt="" loading="lazy">
+					<img src="<?php echo lo_rd_img( $cat['img'] ); ?>" alt="" loading="lazy">
 					<div><h3><?php echo esc_html( $cat['label'] ); ?></h3><p><?php echo esc_html( $cat['desc'] ); ?></p></div>
 					<span class="lo-round-arrow">↗</span>
 				</a>
@@ -221,10 +217,10 @@ usort( $lo_products, function ( $a, $b ) {
 		</div>
 		<div class="lo-results-row"><span id="lo-results-count" aria-live="polite"></span></div>
 		<div id="lo-products" class="lo-products">
-			<?php foreach ( $lo_products as $n => $lo_product ) { echo lo_rd_product_card( $lo_product, $n ); } // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php foreach ( $lo_products as $n => $lo_product ) { echo lo_rd_product_card( $lo_product, $n ); }?>
 		</div>
-		<button type="button" class="lo-full-catalog" id="lo-show-more" hidden>Mostrar mais produtos <?php echo lo_rd_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
-		<a class="lo-full-catalog" href="<?php echo esc_url( lo_rd_shop_link() ); ?>">Ver o catálogo completo por categoria <?php echo lo_rd_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+		<button type="button" class="lo-full-catalog" id="lo-show-more" hidden>Mostrar mais produtos <?php echo lo_rd_icon( 'arrow' ); ?></button>
+		<a class="lo-full-catalog" href="<?php echo esc_url( lo_rd_shop_link() ); ?>">Ver o catálogo completo por categoria <?php echo lo_rd_icon( 'arrow' ); ?></a>
 	</section>
 
 	<section class="lo-feature-banners lo-wrap">
@@ -249,7 +245,7 @@ usort( $lo_products, function ( $a, $b ) {
 			<h2>Energia certa. <br>Resultado <br><em>extraordinário.</em></h2>
 			<span class="lo-fx-chips"><span>INTERONE</span><span>IP68</span><span>25W A 500W</span></span>
 			<span class="lo-banner-cta">Encontre sua fonte <span>↗</span></span>
-			<img src="<?php echo lo_rd_img( 'banner-fonte' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>" alt="" loading="lazy">
+			<img src="<?php echo lo_rd_img( 'banner-fonte' ); ?>" alt="" loading="lazy">
 		</a>
 	</section>
 
@@ -259,7 +255,7 @@ usort( $lo_products, function ( $a, $b ) {
 			<div class="lo-interone-art">
 				<div class="lo-circuit-ring"></div><div class="lo-circuit-ring lo-ring-2"></div>
 				<span class="lo-orbit" aria-hidden="true"></span><span class="lo-orbit lo-o2" aria-hidden="true"></span>
-				<div class="lo-official-plate lo-plate-glass"><img src="<?php echo lo_rd_img( 'logo-light' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>" alt="LEDS ONE — distribuidor exclusivo INTERONE" width="520" height="269" loading="lazy"></div>
+				<div class="lo-official-plate lo-plate-glass"><img src="<?php echo lo_rd_img( 'logo-light' ); ?>" alt="LEDS ONE — distribuidor exclusivo INTERONE" width="520" height="269" loading="lazy"></div>
 				<span class="lo-art-corner">TECNOLOGIA ORIGINAL / POSSIBILIDADES REAIS</span>
 			</div>
 			<div class="lo-interone-copy">
@@ -271,7 +267,7 @@ usort( $lo_products, function ( $a, $b ) {
 					<div><b>Samsung</b><small>LED original em cada módulo</small></div>
 					<div><b>Exclusiva</b><small>distribuição LEDS ONE</small></div>
 				</div>
-				<a class="lo-button lo-leaf" href="<?php echo esc_url( lo_rd_cat_link( 'interone' ) ); ?>">Conhecer a linha INTERONE <?php echo lo_rd_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+				<a class="lo-button lo-leaf" href="<?php echo esc_url( lo_rd_cat_link( 'interone' ) ); ?>">Conhecer a linha INTERONE <?php echo lo_rd_icon( 'arrow' ); ?></a>
 			</div>
 		</div>
 	</section>
@@ -281,7 +277,7 @@ usort( $lo_products, function ( $a, $b ) {
 			<div class="lo-eyebrow lo-green">PODE CONTAR COM A GENTE</div>
 			<h2>Uma luz nas <br>suas dúvidas.</h2>
 			<p>Ficou alguma dúvida? Nossa equipe atende de segunda a sexta, das 8h às 18h.</p>
-			<a class="lo-under-link" href="<?php echo lo_rd_wa_url( 'Olá! Tenho uma dúvida sobre um produto.' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>" target="_blank" rel="noopener">Falar com um especialista ↗</a>
+			<a class="lo-under-link" href="<?php echo lo_rd_wa_url( 'Olá! Tenho uma dúvida sobre um produto.' ); ?>" target="_blank" rel="noopener">Falar com um especialista ↗</a>
 		</div>
 		<div class="lo-faqs">
 			<details><summary>Como faço meu pedido?<span>+</span></summary><p>Escolha o produto, selecione a opção (tonalidade ou quantidade, quando houver) e clique em “Adicionar ao carrinho”. No carrinho você calcula o frete, aplica cupom e finaliza com Pix ou cartão.</p></details>
@@ -294,7 +290,7 @@ usort( $lo_products, function ( $a, $b ) {
 
 	<section class="lo-bottom-cta"><div class="lo-wrap">
 		<div><span class="lo-eyebrow">DO PRIMEIRO LED AO PROJETO COMPLETO</span><h2>Vamos fazer sua ideia brilhar?</h2></div>
-		<a class="lo-button lo-leaf" href="#lo-catalogo">Escolher meus produtos <?php echo lo_rd_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+		<a class="lo-button lo-leaf" href="#lo-catalogo">Escolher meus produtos <?php echo lo_rd_icon( 'arrow' ); ?></a>
 	</div></section>
 </main>
 <?php wp_footer(); ?>

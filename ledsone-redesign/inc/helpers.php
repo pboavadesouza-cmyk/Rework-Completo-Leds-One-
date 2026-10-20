@@ -1,16 +1,11 @@
 <?php
 /**
- * Funções de apoio: quando o visual está ativo, categorias, ícones e card de produto.
+ * Desenvolvido por Paulo Sergio
+ * pboavadesouza@gmail.com
  */
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * O novo visual aparece só no site (nunca no painel) e:
- *  - para todos, se foi publicado; ou
- *  - apenas para administradores, enquanto está em prévia.
- * O administrador pode ver o site antigo adicionando ?lo_preview=0 ao endereço.
- */
 function lo_rd_active() {
 	static $active = null;
 	if ( null !== $active ) {
@@ -20,10 +15,10 @@ function lo_rd_active() {
 		return $active = false;
 	}
 	if ( ! did_action( 'init' ) ) {
-		return false; // ainda cedo demais para saber o usuário; não guarda em cache.
+		return false;
 	}
 	$is_admin_user = current_user_can( 'manage_options' );
-	if ( $is_admin_user && isset( $_GET['lo_preview'] ) && '0' === $_GET['lo_preview'] ) { // phpcs:ignore WordPress.Security.NonceVerification
+	if ( $is_admin_user && isset( $_GET['lo_preview'] ) && '0' === $_GET['lo_preview'] ) {
 		return $active = false;
 	}
 	if ( '1' === get_option( 'lo_rd_live', '0' ) ) {
@@ -33,7 +28,6 @@ function lo_rd_active() {
 }
 
 function lo_rd_img( $name ) {
-	// Imagens enviadas para a Biblioteca de Mídia (logo sem fundo, logo clara e fonte 300W sem fundo).
 	$media = array( 'logo' => 7923, 'logo-light' => 7924, 'cat-fontes' => 7925, 'banner-fonte' => 7928 );
 	if ( isset( $media[ $name ] ) ) {
 		$media_url = wp_get_attachment_url( $media[ $name ] );
@@ -41,7 +35,6 @@ function lo_rd_img( $name ) {
 			return esc_url( $media_url );
 		}
 	}
-	// Reserva: foto da Fonte Blindada INTERONE 300W cadastrada na loja.
 	if ( in_array( $name, array( 'cat-fontes', 'banner-fonte' ), true ) ) {
 		$url = lo_rd_product_image_url( 'fonte-blindada-12v-300w-220v', 6901 );
 		if ( $url ) {
@@ -51,7 +44,6 @@ function lo_rd_img( $name ) {
 	return esc_url( LO_RD_URL . 'assets/img/' . $name . '.webp?v=' . LO_RD_VER );
 }
 
-/** URL da imagem principal de um produto (por slug, com ID de reserva). */
 function lo_rd_product_image_url( $slug, $fallback_id = 0 ) {
 	static $cache = array();
 	if ( isset( $cache[ $slug ] ) ) {
@@ -76,7 +68,6 @@ function lo_rd_wa_url( $text = '' ) {
 	return esc_url( $url );
 }
 
-/** Categorias principais da loja, na ordem do menu. */
 function lo_rd_main_categories() {
 	return array(
 		array( 'slug' => 'modulos-de-led', 'label' => 'Módulos de LED', 'icon' => 'module', 'desc' => 'Comunicação que se destaca', 'img' => 'cat-modulos', 'filter' => 'Módulos' ),
@@ -86,7 +77,6 @@ function lo_rd_main_categories() {
 	);
 }
 
-/** Categorias extras exibidas em "Todas as categorias". */
 function lo_rd_extra_categories() {
 	return array(
 		array( 'slug' => 'interone', 'label' => 'Linha INTERONE', 'icon' => 'chip' ),
@@ -97,10 +87,6 @@ function lo_rd_extra_categories() {
 	);
 }
 
-/**
- * Imagem ou ícone coerente com a categoria (inclui subcategorias e categorias extras).
- * Retorna array( 'img' => nome da imagem ou '', 'icon' => nome do ícone ).
- */
 function lo_rd_term_visual( $term ) {
 	$slugs = array( $term->slug );
 	foreach ( get_ancestors( $term->term_id, 'product_cat' ) as $anc_id ) {
@@ -119,7 +105,6 @@ function lo_rd_term_visual( $term ) {
 		'fita de'   => array( 'cat-fitas', 'strip' ),
 		'modulo'    => array( 'cat-modulos', 'module' ),
 	);
-	// Fonte chaveada é outro tipo de fonte: usa ícone em vez da foto da fonte blindada.
 	if ( false !== strpos( $hay, 'chaveada' ) ) {
 		return array( 'img' => '', 'icon' => 'power' );
 	}
@@ -155,10 +140,9 @@ function lo_rd_shop_link( $offers = false ) {
 }
 
 function lo_rd_is_offers() {
-	return isset( $_GET['ofertas'] ) && '1' === $_GET['ofertas']; // phpcs:ignore WordPress.Security.NonceVerification
+	return isset( $_GET['ofertas'] ) && '1' === $_GET['ofertas'];
 }
 
-/** Conjunto de ícones SVG usado pelo visual (prefixados para não colidir com o tema). */
 function lo_rd_svg_defs() {
 	?>
 	<svg class="lo-svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
@@ -192,7 +176,6 @@ function lo_rd_svg_defs() {
 	<?php
 }
 
-/** Rótulo curto (kicker) do card, a partir da categoria principal do produto. */
 function lo_rd_product_kicker( WC_Product $product ) {
 	$slugs = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'slugs' ) );
 	$slugs = is_wp_error( $slugs ) ? array() : $slugs;
@@ -215,7 +198,6 @@ function lo_rd_product_kicker( WC_Product $product ) {
 	return 'LEDS ONE';
 }
 
-/** Categorias do card usadas pelos filtros da home. */
 function lo_rd_product_filters( WC_Product $product ) {
 	$slugs   = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'slugs' ) );
 	$slugs   = is_wp_error( $slugs ) ? array() : $slugs;
@@ -237,7 +219,6 @@ function lo_rd_product_filters( WC_Product $product ) {
 	return array_unique( $filters );
 }
 
-/** Preço exibido no card (já considerando impostos como a loja exibe). */
 function lo_rd_price_block( WC_Product $product ) {
 	$out = '<div class="lo-pricing">';
 	if ( $product->is_type( 'variable' ) ) {
@@ -276,11 +257,6 @@ function lo_rd_discount_percent( WC_Product $product ) {
 	return ( $reg > 0 && $sale < $reg ) ? (int) round( ( 1 - $sale / $reg ) * 100 ) : 0;
 }
 
-/**
- * Card de produto. A compra continua sendo do WooCommerce:
- * produto simples usa o botão AJAX padrão de adicionar ao carrinho;
- * produto com variações leva à página do produto para escolher a opção.
- */
 function lo_rd_product_card( WC_Product $product, $index = 0 ) {
 	$id        = $product->get_id();
 	$name      = $product->get_name();
@@ -333,15 +309,15 @@ function lo_rd_product_card( WC_Product $product, $index = 0 ) {
 		data-discount="<?php echo (int) $discount; ?>"
 		data-order="<?php echo (int) $index; ?>">
 		<div class="lo-product-top">
-			<?php echo $badge; // phpcs:ignore WordPress.Security.EscapeOutput -- montado acima com valores seguros. ?>
+			<?php echo $badge; ?>
 			<a href="<?php echo esc_url( $link ); ?>" class="lo-product-media" tabindex="-1" aria-hidden="true"><?php echo wp_kses_post( $image ); ?></a>
 		</div>
 		<div class="lo-product-content">
 			<span class="lo-product-kicker"><?php echo esc_html( lo_rd_product_kicker( $product ) ); ?></span>
 			<h3><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $name ); ?></a></h3>
 			<p class="lo-product-spec"><?php echo esc_html( $spec ); ?></p>
-			<?php echo lo_rd_price_block( $product ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<div class="lo-product-actions"><?php echo $action; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+			<?php echo lo_rd_price_block( $product ); ?>
+			<div class="lo-product-actions"><?php echo $action; ?></div>
 		</div>
 	</article>
 	<?php
@@ -356,7 +332,6 @@ function lo_rd_cart_total_html() {
 	return ( function_exists( 'WC' ) && WC()->cart ) ? wp_kses_post( WC()->cart->get_cart_subtotal() ) : '';
 }
 
-/** Página de lista de desejos do plugin WCBoost, se existir. */
 function lo_rd_wishlist_url() {
 	$page_id = (int) get_option( 'wcboost_wishlist_page_id' );
 	return $page_id ? get_permalink( $page_id ) : '';

@@ -1,4 +1,7 @@
-/* LEDS ONE — novo visual. Sem requisições externas; a compra é feita pelo WooCommerce. */
+/**
+ * Desenvolvido por Paulo Sergio
+ * pboavadesouza@gmail.com
+ */
 (function () {
 	'use strict';
 	var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -6,7 +9,6 @@
 	var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 	var cfg = window.LO_RD || {};
 
-	/* Aviso rápido (toast) */
 	var toastTimer;
 	function notify(text, linkText, linkHref) {
 		var t = $('#lo-toast');
@@ -24,14 +26,12 @@
 		toastTimer = setTimeout(function () { t.classList.remove('lo-visible'); }, 4000);
 	}
 
-	/* Produto adicionado ao carrinho (evento padrão do WooCommerce) */
 	if (window.jQuery) {
 		window.jQuery(document.body).on('added_to_cart', function () {
 			notify('Produto adicionado ao carrinho.', 'Ver carrinho →', cfg.cartUrl || '/carrinho/');
 		});
 	}
 
-	/* Menu "Todas as categorias" */
 	var depButton = $('.lo-department-button'), deps = $('#lo-departments');
 	function closeDeps() { if (deps) { deps.hidden = true; depButton.setAttribute('aria-expanded', 'false'); } }
 	if (depButton && deps) {
@@ -44,7 +44,6 @@
 		document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDeps(); });
 	}
 
-	/* Celular: barra compacta ao rolar (menu, logo, busca e carrinho) */
 	var siteHeader = $('.lo-site-header'), mini = $('.lo-mini-bar');
 	if (siteHeader && mini) {
 		var ticking = false;
@@ -67,12 +66,10 @@
 		});
 	}
 
-	/* Voltar ao topo */
 	$$('.lo-back-top').forEach(function (a) {
 		a.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); });
 	});
 
-	/* Copiar cupom */
 	var copyBtn = $('#lo-copy-coupon');
 	if (copyBtn) {
 		copyBtn.addEventListener('click', function () {
@@ -87,7 +84,6 @@
 		});
 	}
 
-	/* Vitrine da home: filtros, ordenação e "mostrar mais" — tudo sobre os produtos reais já na página */
 	var grid = $('#lo-products');
 	if (grid) {
 		var cards = $$('.lo-product', grid), filter = 'Todos', sort = 'featured', page = 12, shown = page;
@@ -110,7 +106,6 @@
 		render();
 	}
 
-	/* Carrossel da home */
 	var hero = $('.lo-hero');
 	if (hero) {
 		var slides = $$('.lo-slide', hero), idx = 0, playing = !reduced.matches, hovering = false, focused = false;
@@ -140,7 +135,6 @@
 		lightField(hero);
 	}
 
-	/* Campo de luz decorativo do banner (sem requisições, pausa fora da tela) */
 	function lightField(host) {
 		var canvas = document.createElement('canvas');
 		canvas.className = 'lo-energy-canvas';
@@ -218,7 +212,6 @@
 		resize(); sync();
 	}
 
-	/* Animação suave das seções ao entrar na tela */
 	var sections = $$('.lo-shipping-campaign,.lo-category-section,.lo-catalog-section,.lo-feature-banners,.lo-interone-section,.lo-faq-section,.lo-bottom-cta');
 	if (sections.length && 'IntersectionObserver' in window) {
 		var obs = new IntersectionObserver(function (entries) {
@@ -241,7 +234,6 @@
 	}
 })();
 
-/* Página Contato: mostra se o atendimento está aberto agora (seg. a sex., 8h às 18h, horário de Brasília). */
 (function () {
 	var box = document.querySelector('[data-lo-open]');
 	var inline = document.querySelector('[data-lo-open-inline]');

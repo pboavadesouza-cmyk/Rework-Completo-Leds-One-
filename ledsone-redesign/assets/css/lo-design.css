@@ -1,4 +1,7 @@
-/* LEDS ONE — visual do index, com nomes prefixados (lo-) para não colidir com o tema. */
+/**
+ * Desenvolvido por Paulo Sergio
+ * pboavadesouza@gmail.com
+ */
 .lo-scope h1,.lo-scope h2,.lo-scope h3,.lo-scope h4,.lo-scope p,.lo-scope small,.lo-scope b,.lo-scope strong{color:inherit}.lo-scope ul{list-style:none;margin:0;padding:0}.lo-scope img{max-width:100%}
 :root{--forest:#092b1e;--leaf:#9ee35d;--green:#397e26;--ink:#173526;--muted:#748077;--line:#e3eae3;--pale:#f3f6f0}
 :where(.lo-scope) *{box-sizing:border-box}

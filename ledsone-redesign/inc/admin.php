@@ -1,6 +1,7 @@
 <?php
 /**
- * Página de controle: publicar / voltar para prévia. Só administradores.
+ * Desenvolvido por Paulo Sergio
+ * pboavadesouza@gmail.com
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -16,7 +17,7 @@ add_action( 'admin_post_lo_rd_toggle', function () {
 	check_admin_referer( 'lo_rd_toggle' );
 	$live = ( isset( $_POST['lo_rd_live'] ) && '1' === $_POST['lo_rd_live'] ) ? '1' : '0';
 	update_option( 'lo_rd_live', $live, true );
-	do_action( 'litespeed_purge_all' ); // limpa o cache para os visitantes verem a mudança.
+	do_action( 'litespeed_purge_all' );
 	wp_safe_redirect( admin_url( 'options-general.php?page=lo-redesign&updated=' . $live ) );
 	exit;
 } );
@@ -29,7 +30,7 @@ function lo_rd_admin_page() {
 	?>
 	<div class="wrap">
 		<h1>Novo visual LEDS ONE</h1>
-		<?php if ( isset( $_GET['updated'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
+		<?php if ( isset( $_GET['updated'] ) ) :?>
 			<div class="notice notice-success is-dismissible"><p><?php echo $live ? 'Novo visual publicado para todos os visitantes.' : 'Novo visual voltou para o modo prévia (só administradores veem).'; ?></p></div>
 		<?php endif; ?>
 		<p><strong>Situação:</strong> <?php echo $live ? '🟢 Publicado — todos os visitantes veem o novo visual.' : '🟡 Prévia — só administradores logados veem o novo visual. Clientes veem o site atual.'; ?></p>
@@ -45,7 +46,6 @@ function lo_rd_admin_page() {
 	<?php
 }
 
-/** Indicador na barra do administrador, com atalho para comparar com o site antigo. */
 add_action( 'admin_bar_menu', function ( $bar ) {
 	if ( ! current_user_can( 'manage_options' ) || is_admin() ) {
 		return;
@@ -64,7 +64,6 @@ add_action( 'admin_bar_menu', function ( $bar ) {
 	) );
 }, 100 );
 
-/** Ao desativar, volta ao estado seguro (prévia) e limpa o cache. */
 register_deactivation_hook( LO_RD_FILE, function () {
 	update_option( 'lo_rd_live', '0', true );
 	do_action( 'litespeed_purge_all' );
