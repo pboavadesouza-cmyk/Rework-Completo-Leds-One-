@@ -1,0 +1,98 @@
+/* LEDS ONE — seções de destaque com efeitos (banners Neon/Fontes e seção INTERONE). */
+@property --lo-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* Base comum: cartão escuro com grade de circuito e borda de luz girando */
+.lo-fx-card { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse 80% 90% at 85% 40%, #1d4a2c 0%, #0a2a1d 55%, #061b12 100%) !important; color: #fff !important; border: 1px solid #2f5a37; box-shadow: 0 30px 60px -35px #04160dcc; }
+.lo-fx-border { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--lo-a), transparent 0deg 250deg, #6fd13a 300deg, #e3ffbf 330deg, transparent 360deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: lo-border-spin 6s linear infinite; pointer-events: none; z-index: 3; }
+.lo-fx-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(#9be86012 1px, transparent 1px), linear-gradient(90deg, #9be86012 1px, transparent 1px); background-size: 34px 34px; -webkit-mask-image: radial-gradient(ellipse 70% 80% at 75% 50%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 80% at 75% 50%, #000 20%, transparent 75%); }
+.lo-fx-card::after { content: ''; position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, #e9ffd21c 50%, transparent 58%); transform: translateX(-60%); animation: lo-sheen 7s ease-in-out infinite; pointer-events: none; z-index: 2; }
+.lo-fx-card .lo-eyebrow { color: #b6ee83 !important; position: relative; z-index: 4; }
+.lo-fx-card h2 { color: #fff !important; font-weight: 600 !important; position: relative; z-index: 4; text-shadow: 0 2px 30px #0008; }
+.lo-fx-card h2 em { background: linear-gradient(100deg, #d6ff9f, #8fdb4a 50%, #d3ffa0); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: lo-title-light 6s ease-in-out infinite; }
+.lo-fx-card .lo-banner-cta { color: #e8ffd5; position: relative; z-index: 4; font-weight: 700; }
+.lo-fx-card .lo-banner-cta > span { border-color: #b6ee8366 !important; background: #b6ee8314; transition: background .3s, transform .3s; }
+.lo-fx-card:hover .lo-banner-cta > span { background: var(--leaf); color: var(--forest); transform: rotate(45deg); }
+.lo-fx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 22px; position: relative; z-index: 4; }
+.lo-fx-chips > span { font-size: 10px; font-weight: 700; letter-spacing: .6px; color: #d9ffb9; border: 1px solid #9be86040; background: #0e3a2466; backdrop-filter: blur(6px); padding: 6px 10px; border-radius: 999px; }
+.lo-fx-chips > span::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); box-shadow: 0 0 8px var(--leaf); margin-right: 7px; vertical-align: 1px; animation: lo-led-blink 2.4s ease-in-out infinite; }
+.lo-fx-chips > span:nth-child(2)::before { animation-delay: .5s; }
+.lo-fx-chips > span:nth-child(3)::before { animation-delay: 1s; }
+.lo-feature-banners > a.lo-fx-card { min-height: 340px; transition: transform .45s cubic-bezier(.2,.7,.2,1), box-shadow .45s; }
+.lo-feature-banners > a.lo-fx-card:hover { transform: translateY(-6px); box-shadow: 0 40px 70px -35px #0f5a2bb0; }
+
+/* Neon: forma luminosa com "piscar" de neon real e reflexo */
+.lo-neon-banner .lo-neon-drawing { width: 190px !important; height: 190px !important; right: 46px !important; top: 70px !important; border-color: #dbffc6 !important; box-shadow: 0 0 6px #c9ff9f, inset 0 0 6px #c9ff9f, 0 0 26px #8ff04f, inset 0 0 26px #8ff04f80, 0 0 70px #6ad62e88 !important; animation: lo-neon-flicker 5s infinite, lo-float-rot 9s ease-in-out infinite !important; z-index: 1; }
+.lo-neon-banner .lo-neon-drawing::before { content: ''; position: absolute; left: 10%; right: 10%; bottom: -95px; height: 40px; background: radial-gradient(ellipse, #8ff04f55, transparent 70%); filter: blur(8px); }
+.lo-neon-banner .lo-neon-glow { position: absolute; right: -60px; top: 20px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, #7be03a33, transparent 65%); filter: blur(10px); z-index: 0; animation: lo-breathe 5s ease-in-out infinite; }
+
+/* Fontes: produto com halo, trilhas de circuito com energia correndo */
+.lo-power-banner.lo-fx-card { background: radial-gradient(ellipse 70% 90% at 80% 55%, #24543a 0%, #0b2c20 55%, #061b12 100%) !important; }
+.lo-power-banner .lo-power-glow { position: absolute; right: 2%; bottom: 8%; width: 58%; height: 70%; background: radial-gradient(ellipse, #9be86040, transparent 65%); filter: blur(14px); z-index: 0; animation: lo-breathe 5s ease-in-out infinite; }
+.lo-power-banner img { width: 54% !important; right: -4px !important; bottom: 4px !important; transform: rotate(-12deg) !important; mix-blend-mode: normal !important; filter: drop-shadow(0 26px 22px #000a) drop-shadow(0 0 22px #9be86030); z-index: 1; animation: lo-float 7s ease-in-out infinite !important; }
+.lo-power-banner:hover img { transform: rotate(-6deg) scale(1.05) !important; }
+.lo-circuit { position: absolute; inset: 0; width: 100% !important; height: 100% !important; z-index: 0; pointer-events: none; stroke-width: 1.2 !important; }
+.lo-circuit .lo-trace { stroke: #9be86026; fill: none; }
+.lo-circuit .lo-pulse { stroke: #c9ff8f; fill: none; stroke-dasharray: 26 400; stroke-linecap: round; filter: drop-shadow(0 0 4px #9be860); animation: lo-trace-run 4.5s linear infinite; }
+.lo-circuit .lo-pulse.lo-p2 { animation-delay: -1.6s; animation-duration: 5.5s; }
+.lo-circuit .lo-pulse.lo-p3 { animation-delay: -3s; animation-duration: 6.5s; }
+.lo-circuit .lo-node { fill: #9be860; filter: drop-shadow(0 0 5px #9be860); animation: lo-led-blink 2.4s ease-in-out infinite; }
+
+/* Seção INTERONE: palco escuro, anéis orbitais e números em destaque */
+.lo-interone-section.lo-fx-dark { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse 60% 80% at 25% 50%, #1b4a2c 0%, #082a1c 55%, #04170f 100%) !important; color: #fff; padding: 90px 0 !important; }
+.lo-fx-dark .lo-fx-grid { -webkit-mask-image: radial-gradient(ellipse 60% 70% at 30% 50%, #000 15%, transparent 75%); mask-image: radial-gradient(ellipse 60% 70% at 30% 50%, #000 15%, transparent 75%); }
+.lo-fx-dark .lo-interone-art { background: transparent !important; height: 420px !important; overflow: visible !important; }
+.lo-fx-dark .lo-circuit-ring { width: 360px !important; height: 360px !important; border: 1px solid #9be86045 !important; box-shadow: 0 0 0 40px #9be8600a, 0 0 0 80px #9be86006, inset 0 0 60px #9be86012 !important; animation: lo-spin 40s linear infinite !important; }
+.lo-fx-dark .lo-ring-2 { width: 250px !important; height: 250px !important; border-style: dashed !important; border-color: #b6ee8340 !important; box-shadow: none !important; animation: lo-spin 22s linear infinite reverse !important; }
+.lo-orbit { position: absolute; width: 360px; height: 360px; border-radius: 50%; animation: lo-spin 9s linear infinite; pointer-events: none; }
+.lo-orbit::before { content: ''; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #e2ffc4; box-shadow: 0 0 10px #e2ffc4, 0 0 24px #8fe54b, 0 0 48px #6ad62e; }
+.lo-orbit.lo-o2 { width: 250px; height: 250px; animation-duration: 6s; animation-direction: reverse; }
+.lo-orbit.lo-o2::before { width: 8px; height: 8px; margin-left: -4px; top: -4px; }
+.lo-fx-dark .lo-official-plate { width: 64% !important; max-width: 360px; background: linear-gradient(145deg, #ffffff, #eef8e6) !important; border: 1px solid #ffffff; border-radius: 18px !important; padding: 26px !important; box-shadow: 0 0 0 1px #b6ee8355, 0 0 40px #8fe54b40, 0 40px 70px -20px #000c !important; position: relative; overflow: hidden; }
+.lo-fx-dark .lo-official-plate::after { content: ''; position: absolute; inset: -50%; background: linear-gradient(110deg, transparent 44%, #ffffffcc 50%, transparent 56%); transform: translateX(-70%); animation: lo-sheen 6s ease-in-out infinite; }
+.lo-fx-dark .lo-art-corner { color: #9fc48a !important; }
+.lo-fx-dark .lo-interone-copy .lo-eyebrow { color: #b6ee83 !important; }
+.lo-fx-dark .lo-interone-copy h2 { color: #fff !important; }
+.lo-fx-dark .lo-interone-copy h2 em { background: linear-gradient(100deg, #d6ff9f, #8fdb4a 50%, #d3ffa0); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: lo-title-light 6s ease-in-out infinite; }
+.lo-fx-dark .lo-interone-copy p { color: #c4d8c6 !important; max-width: 440px !important; }
+.lo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 28px 0 30px; }
+.lo-stats > div { position: relative; padding: 16px 14px; border-radius: 14px; background: linear-gradient(160deg, #ffffff10, #ffffff04); border: 1px solid #9be86030; backdrop-filter: blur(8px); overflow: hidden; transition: transform .35s, border-color .35s; }
+.lo-stats > div:hover { transform: translateY(-4px); border-color: #b6ee83; }
+.lo-stats > div::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, var(--leaf), transparent); animation: lo-scan 3.5s ease-in-out infinite; }
+.lo-stats > div:nth-child(2)::before { animation-delay: .6s; }
+.lo-stats > div:nth-child(3)::before { animation-delay: 1.2s; }
+.lo-stats b { display: block; font-family: Manrope, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -1px; color: #d7ffae; text-shadow: 0 0 18px #8fe54b66; }
+.lo-stats small { display: block; font-size: 11px; color: #a9c3ad; margin-top: 4px; line-height: 1.4; }
+.lo-fx-dark .lo-button.lo-leaf { box-shadow: 0 0 0 1px #c9ff8f, 0 10px 30px #8fe54b40; }
+
+@keyframes lo-border-spin { to { --lo-a: 360deg; } }
+@keyframes lo-sheen { 0%, 25% { transform: translateX(-60%); } 70%, 100% { transform: translateX(60%); } }
+@keyframes lo-neon-flicker { 0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; } 20%, 24%, 55% { opacity: .45; } }
+@keyframes lo-float-rot { 0%, 100% { transform: rotate(-30deg) translateY(0); } 50% { transform: rotate(-22deg) translateY(-10px); } }
+@keyframes lo-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes lo-breathe { 0%, 100% { opacity: .55; scale: .95; } 50% { opacity: 1; scale: 1.05; } }
+@keyframes lo-trace-run { from { stroke-dashoffset: 426; } to { stroke-dashoffset: 0; } }
+@keyframes lo-led-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes lo-spin { to { rotate: 360deg; } }
+@keyframes lo-scan { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+@keyframes lo-title-light { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+@media (max-width: 800px) {
+	.lo-feature-banners > a.lo-fx-card { min-height: 260px; }
+	.lo-neon-banner .lo-neon-drawing { width: 120px !important; height: 120px !important; right: 14px !important; top: auto !important; bottom: 30px; opacity: .85; }
+	.lo-power-banner img { width: 52% !important; opacity: 1 !important; }
+	.lo-fx-chips { margin: -10px 0 18px; }
+	.lo-fx-chips > span { font-size: 10px; padding: 5px 9px; }
+	.lo-interone-section.lo-fx-dark { padding: 44px 0 !important; }
+	.lo-fx-dark .lo-interone-art { height: 260px !important; }
+	.lo-fx-dark .lo-circuit-ring, .lo-orbit { width: 240px !important; height: 240px !important; }
+	.lo-fx-dark .lo-ring-2, .lo-orbit.lo-o2 { width: 170px !important; height: 170px !important; }
+	.lo-fx-dark .lo-official-plate { width: 70% !important; padding: 16px !important; }
+	.lo-stats { gap: 8px; margin: 20px 0 22px; }
+	.lo-stats > div { padding: 12px 10px; }
+	.lo-stats b { font-size: 19px; }
+	.lo-stats small { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.lo-fx-border, .lo-fx-card::after, .lo-orbit, .lo-circuit .lo-pulse, .lo-stats > div::before, .lo-fx-dark .lo-official-plate::after { animation: none !important; }
+	.lo-circuit .lo-pulse, .lo-orbit { display: none; }
+}
