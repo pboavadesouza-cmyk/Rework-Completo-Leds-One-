@@ -63,8 +63,9 @@ add_action( 'wp', function () {
 
 function lo_rd_enqueue() {
 	wp_enqueue_style( 'lo-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Manrope:wght@400;500;600;700;800&display=swap', array(), null );
-	wp_enqueue_style( 'lo-design', LO_RD_URL . 'assets/css/lo-design.css', array(), LO_RD_VER );
-	wp_enqueue_style( 'lo-site', LO_RD_URL . 'assets/css/lo-site.css', array( 'lo-design' ), LO_RD_VER );
+	$suffix = lo_rd_v2_active() ? '' : '-classic';
+	wp_enqueue_style( 'lo-design', LO_RD_URL . 'assets/css/lo-design' . $suffix . '.css', array(), LO_RD_VER );
+	wp_enqueue_style( 'lo-site', LO_RD_URL . 'assets/css/lo-site' . $suffix . '.css', array( 'lo-design' ), LO_RD_VER );
 	wp_enqueue_script( 'lo-site', LO_RD_URL . 'assets/js/lo.js', array( 'jquery' ), LO_RD_VER, true );
 	wp_localize_script( 'lo-site', 'LO_RD', array(
 		'cartUrl' => esc_url_raw( wc_get_cart_url() ),

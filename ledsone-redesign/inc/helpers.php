@@ -171,6 +171,8 @@ function lo_rd_svg_defs() {
 		<symbol id="lo-i-tool" viewBox="0 0 24 24"><path d="M8.5 3 11 9.5M15.5 3 13 9.5M14 11.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM10.8 13.2 7 21m6.2-7.8L17 21"/></symbol>
 		<symbol id="lo-i-border" viewBox="0 0 24 24"><path d="M3 6h4v11h10V6h4M3 6v13h18V6"/></symbol>
 		<symbol id="lo-i-tape" viewBox="0 0 24 24"><path d="M12 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM12 18h9v-3"/></symbol>
+		<symbol id="lo-i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></symbol>
+		<symbol id="lo-i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
 		<symbol id="lo-i-sparkle" viewBox="0 0 24 24"><path d="M10 3l1.8 4.7 4.7 1.8-4.7 1.8L10 16l-1.8-4.7-4.7-1.8 4.7-1.8L10 3ZM18 14l.9 2.1 2.1.9-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14Z"/></symbol>
 	</defs></svg>
 	<?php
