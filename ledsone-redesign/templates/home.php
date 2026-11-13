@@ -156,12 +156,13 @@ usort( $lo_products, function ( $a, $b ) {
 			<span id="lo-slide-status" class="lo-sr" aria-live="polite"></span>
 		</div>
 	</section>
+	<?php do_action( 'lo_rd_depois_hero' ); ?>
 
 	<div class="lo-trust lo-wrap">
 		<div><?php echo lo_rd_icon( 'truck' ); ?><span><b>Frete grátis</b><small>Em compras a partir de R$ 2.000</small></span></div>
 		<div><?php echo lo_rd_icon( 'shield' ); ?><span><b>Garantia de 90 dias</b><small>5 anos nos módulos INTERONE</small></span></div>
 		<div><?php echo lo_rd_icon( 'bolt' ); ?><span><b>Pix e cartão</b><small>Pagamento 100% seguro</small></span></div>
-		<a href="<?php echo lo_rd_wa_url(); ?>" target="_blank" rel="noopener"><?php echo lo_rd_icon( 'wa' ); ?><span><b>Atendimento especializado</b><small>Seg. a sex. 8h às 18h · sáb. até 12h ↗</small></span></a>
+		<a href="<?php echo lo_rd_wa_url(); ?>" target="_blank" rel="noopener"><?php echo lo_rd_icon( 'wa' ); ?><span><b>Atendimento especializado</b><small>Seg. a sex., das 8h às 18h ↗</small></span></a>
 	</div>
 
 	<section class="lo-shipping-campaign lo-wrap" aria-label="Frete grátis a partir de dois mil reais">
@@ -276,7 +277,7 @@ usort( $lo_products, function ( $a, $b ) {
 		<div>
 			<div class="lo-eyebrow lo-green">PODE CONTAR COM A GENTE</div>
 			<h2>Uma luz nas <br>suas dúvidas.</h2>
-			<p>Ficou alguma dúvida? Nossa equipe atende de segunda a sexta, das 8h às 18h, e aos sábados até 12h.</p>
+			<p>Ficou alguma dúvida? Nossa equipe atende de segunda a sexta, das 8h às 18h.</p>
 			<a class="lo-under-link" href="<?php echo lo_rd_wa_url( 'Olá! Tenho uma dúvida sobre um produto.' ); ?>" target="_blank" rel="noopener">Falar com um especialista ↗</a>
 		</div>
 		<div class="lo-faqs">

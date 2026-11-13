@@ -28,7 +28,7 @@ function lo_rd_active() {
 }
 
 function lo_rd_img( $name ) {
-	$media = array( 'logo' => 7923, 'logo-light' => 7924, 'cat-fontes' => 7925, 'banner-fonte' => 7928 );
+	$media = array( 'logo' => 7923, 'logo-light' => 7924, 'cat-fontes' => 7925, 'banner-fonte' => 7928, 'hero-fontes' => 7938, 'hero-fitas' => 7943, 'hero-neon' => 7942 );
 	if ( isset( $media[ $name ] ) ) {
 		$media_url = wp_get_attachment_url( $media[ $name ] );
 		if ( $media_url ) {
