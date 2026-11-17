@@ -68,6 +68,14 @@ function lo_rd_wa_url( $text = '' ) {
 	return esc_url( $url );
 }
 
+function lo_rd_is_quote( $product ) {
+	return $product instanceof WC_Product && '' === (string) $product->get_price();
+}
+
+function lo_rd_quote_url( WC_Product $product ) {
+	return lo_rd_wa_url( sprintf( 'Olá! Quero um orçamento do produto "%s".', $product->get_name() ) );
+}
+
 function lo_rd_main_categories() {
 	return array(
 		array( 'slug' => 'modulos-de-led', 'label' => 'Módulos de LED', 'icon' => 'module', 'desc' => 'Comunicação que se destaca', 'img' => 'cat-modulos', 'filter' => 'Módulos' ),
@@ -223,6 +231,9 @@ function lo_rd_product_filters( WC_Product $product ) {
 
 function lo_rd_price_block( WC_Product $product ) {
 	$out = '<div class="lo-pricing">';
+	if ( lo_rd_is_quote( $product ) ) {
+		return $out . '<span class="lo-price-prefix">&nbsp;</span><span class="lo-price lo-price-quote">Sob orçamento</span></div>';
+	}
 	if ( $product->is_type( 'variable' ) ) {
 		$min     = (float) $product->get_variation_price( 'min', true );
 		$min_reg = (float) $product->get_variation_regular_price( 'min', true );
@@ -288,7 +299,14 @@ function lo_rd_product_card( WC_Product $product, $index = 0 ) {
 		$spec = $attrs ? 'Escolha: ' . implode( ' e ', array_map( function_exists( 'mb_strtolower' ) ? 'mb_strtolower' : 'strtolower', $attrs ) ) : 'Várias opções';
 	}
 
-	if ( ! $in_stock ) {
+	if ( lo_rd_is_quote( $product ) ) {
+		$action = sprintf(
+			'<a class="lo-buy-button lo-quote-button" href="%1$s" target="_blank" rel="noopener" aria-label="%2$s">%3$s <span class="lo-buy-label">Solicitar orçamento</span><span class="lo-buy-short">Orçamento</span></a>',
+			lo_rd_quote_url( $product ),
+			esc_attr( sprintf( 'Solicitar orçamento de “%s” pelo WhatsApp', $name ) ),
+			lo_rd_icon( 'wa' )
+		);
+	} elseif ( ! $in_stock ) {
 		$action = '<a class="lo-buy-button lo-buy-disabled" href="' . esc_url( $link ) . '">Ver produto ' . lo_rd_icon( 'arrow' ) . '</a>';
 	} elseif ( $product->is_type( 'simple' ) && $product->is_purchasable() ) {
 		$action = sprintf(

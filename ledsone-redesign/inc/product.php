@@ -28,7 +28,17 @@ function lo_rd_pdp_active() {
 	return lo_rd_v2_active() && function_exists( 'is_product' ) && is_product();
 }
 
+add_filter( 'woocommerce_get_price_html', function ( $html, $product ) {
+	if ( is_admin() && ! wp_doing_ajax() ) {
+		return $html;
+	}
+	return lo_rd_is_quote( $product ) ? '<span class="lo-price-quote">Sob orçamento</span>' : $html;
+}, 20, 2 );
+
 add_action( 'wp', function () {
+	if ( function_exists( 'is_product' ) && is_product() && lo_rd_active() ) {
+		add_action( 'woocommerce_single_product_summary', 'lo_rd_pdp_quote', 30 );
+	}
 	if ( lo_rd_v2_active() ) {
 		add_filter( 'body_class', function ( $classes ) {
 			$classes[] = 'lo-v2';
@@ -151,6 +161,20 @@ function lo_rd_pdp_out_notice() {
 	<?php
 }
 
+function lo_rd_pdp_quote() {
+	global $product;
+	if ( ! lo_rd_is_quote( $product ) ) {
+		return;
+	}
+	?>
+	<div class="lo-scope lo-pdp-quote">
+		<p><b>Preço sob orçamento.</b> Fale com a nossa equipe para escolher medida e cor e receber o valor do seu pedido.</p>
+		<a class="lo-pdp-quote-button" href="<?php echo lo_rd_quote_url( $product ); ?>" target="_blank" rel="noopener"><?php echo lo_rd_icon( 'wa' ); ?> Solicitar orçamento pelo WhatsApp</a>
+		<small>Atendimento de segunda a sexta, das 8h às 18h</small>
+	</div>
+	<?php
+}
+
 function lo_rd_pdp_trust() {
 	global $product;
 	if ( ! $product instanceof WC_Product ) {
@@ -163,6 +187,10 @@ function lo_rd_pdp_trust() {
 		array( 'card', 'Pix ou cartão', 'Pagamento em ambiente seguro' ),
 		array( 'swap', 'Troca em até 30 dias', 'Conforme a política de troca' ),
 	);
+	if ( lo_rd_is_quote( $product ) ) {
+		$items[1] = array( 'chat', 'Atendimento direto', 'Orçamento feito por um especialista' );
+		$items[2] = array( 'clock', 'Resposta rápida', 'Seg. a sex., das 8h às 18h' );
+	}
 	$text = sprintf( 'Olá! Tenho uma dúvida sobre o produto "%s".', $product->get_name() );
 	?>
 	<div class="lo-scope lo-pdp-trust">

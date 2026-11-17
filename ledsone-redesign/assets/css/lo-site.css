@@ -127,3 +127,15 @@
 .lo-pdp .ribbons .onsale::before, .ribbons .onsale::before, .onsale::before { margin-right: 4px !important; }
 
 .lo-nav .lo-nav-sep { flex: none; align-self: center; width: 1px; height: 20px; background: #d6e2d3; }
+
+.lo-price-quote{color:#123d26;font-weight:800}
+.lo-pricing .lo-price.lo-price-quote{font-size:18px}
+.lo-buy-button.lo-quote-button{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.lo-buy-button.lo-quote-button:hover{background:#178246;border-color:#178246;color:#fff}
+.lo-pdp-quote{display:flex;flex-direction:column;gap:10px;margin:20px 0 0!important;padding:18px;border-radius:14px;background:#f2f8f1;border:1px solid #d6e8d2;color:#173526}
+.lo-pdp-quote p{margin:0!important;font-size:15px;line-height:1.5}
+.lo-pdp-quote b{color:#123d26}
+.lo-pdp-quote-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 22px;border-radius:12px;background:#1f9d55;color:#fff!important;font-size:15px;font-weight:700;text-decoration:none!important;box-shadow:0 10px 24px #0c301d26;transition:background .2s}
+.lo-pdp-quote-button:hover{background:#178246}
+.lo-pdp-quote-button svg{width:20px;height:20px}
+.lo-pdp-quote small{font-size:13px;color:#4c6656}
