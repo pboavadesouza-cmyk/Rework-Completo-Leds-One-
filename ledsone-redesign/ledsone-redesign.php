@@ -26,4 +26,3 @@ require_once LO_RD_DIR . 'inc/helpers.php';
 require_once LO_RD_DIR . 'inc/admin.php';
 require_once LO_RD_DIR . 'inc/frontend.php';
 require_once LO_RD_DIR . 'inc/product.php';
-require_once LO_RD_DIR . 'inc/viewer3d.php';
