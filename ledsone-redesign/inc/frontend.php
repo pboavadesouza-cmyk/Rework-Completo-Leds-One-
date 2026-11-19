@@ -1811,3 +1811,388 @@ add_action( 'wp_footer', function () {
 	</script>
 	<?php
 }, 30 );
+
+function lo_rd_cep_on() {
+	if ( ! function_exists( 'WC' ) ) {
+		return false;
+	}
+	if ( '1' === get_option( 'lo_rd_cep_live', '0' ) ) {
+		return true;
+	}
+	return current_user_can( 'manage_options' );
+}
+
+function lo_rd_cep_txt( $s ) {
+	$s = strtolower( remove_accents( (string) $s ) );
+	$s = preg_replace( '/[^a-z0-9 ]+/', ' ', $s );
+	return trim( preg_replace( '/\s+/', ' ', $s ) );
+}
+
+function lo_rd_cep_nucleo( $rua ) {
+	$fora = array( 'rua', 'r', 'avenida', 'av', 'ave', 'travessa', 'tv', 'trav', 'alameda', 'al', 'estrada', 'est', 'rodovia', 'rod', 'praca', 'pc', 'pca', 'largo', 'lgo', 'via', 'viela', 'servidao', 'beco', 'vila', 'quadra', 'qd', 'de', 'da', 'do', 'das', 'dos', 'e' );
+	$partes = array_filter( explode( ' ', lo_rd_cep_txt( preg_replace( '/\s+-\s+.*$/', '', (string) $rua ) ) ), function ( $p ) use ( $fora ) {
+		return '' !== $p && ! in_array( $p, $fora, true );
+	} );
+	return array_values( $partes );
+}
+
+function lo_rd_cep_rua_ok( $digitada, $do_cep ) {
+	$a = lo_rd_cep_nucleo( $digitada );
+	$b = lo_rd_cep_nucleo( $do_cep );
+	if ( ! $a || ! $b ) {
+		return true;
+	}
+	$iguais = count( array_intersect( $b, $a ) );
+	return $iguais >= max( 1, (int) ceil( count( $b ) / 2 ) );
+}
+
+function lo_rd_cep_consulta( $cep ) {
+	$cep = preg_replace( '/\D/', '', (string) $cep );
+	if ( 8 !== strlen( $cep ) ) {
+		return array( 'ok' => false );
+	}
+	$chave = 'lo_cep2_' . $cep;
+	$salvo = get_transient( $chave );
+	if ( is_array( $salvo ) ) {
+		return $salvo;
+	}
+	$res = null;
+	$r   = wp_remote_get( 'https://viacep.com.br/ws/' . $cep . '/json/', array( 'timeout' => 5 ) );
+	if ( ! is_wp_error( $r ) && 200 === (int) wp_remote_retrieve_response_code( $r ) ) {
+		$d = json_decode( wp_remote_retrieve_body( $r ), true );
+		if ( is_array( $d ) && ! empty( $d['erro'] ) ) {
+			$res = array( 'ok' => false );
+		} elseif ( is_array( $d ) && ! empty( $d['localidade'] ) && ! empty( $d['uf'] ) ) {
+			$res = array(
+				'ok'     => true,
+				'rua'    => (string) ( $d['logradouro'] ?? '' ),
+				'bairro' => (string) ( $d['bairro'] ?? '' ),
+				'cidade' => (string) $d['localidade'],
+				'uf'     => strtoupper( (string) $d['uf'] ),
+			);
+		}
+	}
+	if ( null === $res ) {
+		$r = wp_remote_get( 'https://brasilapi.com.br/api/cep/v1/' . $cep, array( 'timeout' => 5 ) );
+		if ( ! is_wp_error( $r ) ) {
+			$codigo = (int) wp_remote_retrieve_response_code( $r );
+			$d      = json_decode( wp_remote_retrieve_body( $r ), true );
+			if ( 200 === $codigo && is_array( $d ) && ! empty( $d['city'] ) && ! empty( $d['state'] ) && 'open-cep' !== ( $d['service'] ?? '' ) ) {
+				$res = array(
+					'ok'     => true,
+					'rua'    => (string) ( $d['street'] ?? '' ),
+					'bairro' => (string) ( $d['neighborhood'] ?? '' ),
+					'cidade' => (string) $d['city'],
+					'uf'     => strtoupper( (string) $d['state'] ),
+				);
+			} elseif ( 404 === $codigo ) {
+				$res = array( 'ok' => false );
+			}
+		}
+	}
+	if ( null === $res ) {
+		return null;
+	}
+	set_transient( $chave, $res, $res['ok'] ? 30 * DAY_IN_SECONDS : 6 * HOUR_IN_SECONDS );
+	return $res;
+}
+
+function lo_rd_cep_ajax() {
+	$cep  = isset( $_GET['cep'] ) ? sanitize_text_field( wp_unslash( $_GET['cep'] ) ) : '';
+	$info = lo_rd_cep_consulta( $cep );
+	if ( null === $info ) {
+		wp_send_json( array( 'status' => 'indisponivel' ) );
+	}
+	if ( empty( $info['ok'] ) ) {
+		wp_send_json( array( 'status' => 'invalido' ) );
+	}
+	wp_send_json( array( 'status' => 'ok' ) + $info );
+}
+add_action( 'wp_ajax_lo_cep', 'lo_rd_cep_ajax' );
+add_action( 'wp_ajax_nopriv_lo_cep', 'lo_rd_cep_ajax' );
+
+function lo_rd_cep_nota( $texto = null ) {
+	static $notas = array();
+	if ( null !== $texto ) {
+		$notas[] = $texto;
+	}
+	return $notas;
+}
+
+add_action( 'woocommerce_after_checkout_validation', function ( $dados, $erros ) {
+	if ( ! lo_rd_cep_on() ) {
+		return;
+	}
+	$tipos = array( 'billing_' => '' );
+	if ( ! empty( $dados['ship_to_different_address'] ) ) {
+		$tipos['shipping_'] = ' de entrega';
+	}
+	foreach ( $tipos as $t => $rotulo ) {
+		$pais = isset( $dados[ $t . 'country' ] ) ? strtoupper( (string) $dados[ $t . 'country' ] ) : 'BR';
+		if ( $pais && 'BR' !== $pais ) {
+			continue;
+		}
+		$cep = isset( $dados[ $t . 'postcode' ] ) ? (string) $dados[ $t . 'postcode' ] : '';
+		$dig = preg_replace( '/\D/', '', $cep );
+		if ( 8 !== strlen( $dig ) ) {
+			$erros->add( 'validation', 'O CEP' . $rotulo . ' precisa ter 8 números. Confira antes de finalizar.' );
+			continue;
+		}
+		$fmt  = substr( $dig, 0, 5 ) . '-' . substr( $dig, 5 );
+		$info = lo_rd_cep_consulta( $dig );
+		if ( null === $info ) {
+			lo_rd_cep_nota( 'CEP' . $rotulo . ' ' . $fmt . ' não foi verificado (serviço de CEP fora do ar na hora da compra). Confira o endereço antes de postar.' );
+			continue;
+		}
+		if ( empty( $info['ok'] ) ) {
+			$erros->add( 'validation', 'O CEP' . $rotulo . ' ' . $fmt . ' não existe. Confira o número antes de finalizar.' );
+			continue;
+		}
+		$cidade = isset( $dados[ $t . 'city' ] ) ? (string) $dados[ $t . 'city' ] : '';
+		$uf     = isset( $dados[ $t . 'state' ] ) ? strtoupper( (string) $dados[ $t . 'state' ] ) : '';
+		if ( lo_rd_cep_txt( $cidade ) !== lo_rd_cep_txt( $info['cidade'] ) || $uf !== $info['uf'] ) {
+			$erros->add( 'validation', sprintf( 'O CEP%s %s é de %s/%s, mas o endereço está com %s/%s. Confira o CEP ou a cidade.', $rotulo, $fmt, $info['cidade'], $info['uf'], '' !== $cidade ? $cidade : '(sem cidade)', '' !== $uf ? $uf : '-' ) );
+			continue;
+		}
+		$rua = isset( $dados[ $t . 'address_1' ] ) ? (string) $dados[ $t . 'address_1' ] : '';
+		if ( '' !== $info['rua'] && ! lo_rd_cep_rua_ok( $rua, $info['rua'] ) ) {
+			lo_rd_cep_nota( sprintf( 'Atenção: a rua digitada no endereço%s (%s) não é a rua do CEP %s (%s). Confira com o cliente antes de postar.', $rotulo, $rua, $fmt, $info['rua'] ) );
+		}
+	}
+}, 25, 2 );
+
+add_action( 'woocommerce_checkout_order_created', function ( $pedido ) {
+	foreach ( lo_rd_cep_nota() as $nota ) {
+		$pedido->add_order_note( $nota );
+	}
+} );
+
+add_action( 'wp_footer', function () {
+	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_wc_endpoint_url() || ! lo_rd_cep_on() ) {
+		return;
+	}
+	?>
+	<style id="lo-cep-css">
+	.lo-cep-status{display:none;margin:6px 0 0;padding:7px 11px 7px 32px;position:relative;border-radius:9px;font-family:"DM Sans",sans-serif;font-size:13px;line-height:1.4;animation:lo-cep-in .3s ease-out}
+	.lo-cep-status:before{position:absolute;left:10px;top:7px;width:16px;height:16px;border-radius:50%;color:#fff;font:700 11px/16px "DM Sans",sans-serif;text-align:center}
+	.lo-cep-status.on{display:block}
+	.lo-cep-status.ok{background:#effaf3;border:1px solid #bfe6cc;color:#14592f}
+	.lo-cep-status.ok:before{content:"✓";background:#1f7a3d}
+	.lo-cep-status.erro{background:#fdf3f2;border:1px solid #f6d3cf;color:#b4382c}
+	.lo-cep-status.erro:before{content:"!";background:#e05a4d}
+	.lo-cep-status.busca{background:#f5f7f6;border:1px solid #e3e8e5;color:#55635b}
+	.lo-cep-status.busca:before{content:"";box-sizing:border-box;border:2px solid #9fb3a7;border-top-color:transparent;animation:lo-cep-gira .7s linear infinite}
+	.lo-cep-status.aviso{background:#fff8e8;border:1px solid #f3dfaa;color:#8a5a00}
+	.lo-cep-status.aviso:before{content:"!";background:#e0a21b}
+	input.lo-cep-travado{background:#f3f6f4!important;color:#33443a!important;cursor:not-allowed}
+	.lo-cep-balao{position:relative;box-sizing:border-box;margin:0 0 18px;padding:14px 16px 14px 52px;border:1px solid #bfe6cc;border-radius:14px;background:#effaf3;color:#173f2b;font-family:"DM Sans",sans-serif;font-size:14px;line-height:1.45;text-align:left;box-shadow:0 6px 18px rgba(23,63,43,.08);animation:lo-cep-pop .45s cubic-bezier(.2,1.4,.4,1)}
+	.lo-cep-balao:after{content:"";position:absolute;left:50%;bottom:-9px;width:16px;height:16px;margin-left:-8px;background:#effaf3;border-right:1px solid #bfe6cc;border-bottom:1px solid #bfe6cc;transform:rotate(45deg)}
+	.lo-cep-balao .lo-cep-ico{position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:#1f7a3d;color:#fff;font-size:14px;line-height:26px;text-align:center}
+	.lo-cep-balao strong{display:block;margin-bottom:4px;font-size:15px;color:#14592f}
+	.lo-cep-balao .lo-cep-end{display:block;margin:2px 0 6px;color:#173f2b}
+	.lo-cep-balao small{display:block;color:#4d6457;font-size:12.5px}
+	.lo-cep-balao a{color:#1f7a3d;font-weight:600;text-decoration:underline;cursor:pointer}
+	.lo-cep-balao.alerta{border-color:#f3dfaa;background:#fff8e8}
+	.lo-cep-balao.alerta:after{background:#fff8e8;border-color:#f3dfaa}
+	.lo-cep-balao.alerta .lo-cep-ico{background:#e0a21b}
+	.lo-cep-balao.alerta strong{color:#8a5a00}
+	.lo-cep-balao.chama{animation:lo-cep-chama .6s ease-in-out 2}
+	@keyframes lo-cep-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+	@keyframes lo-cep-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+	@keyframes lo-cep-chama{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+	@keyframes lo-cep-gira{to{transform:rotate(360deg)}}
+	@media (prefers-reduced-motion:reduce){.lo-cep-status,.lo-cep-balao,.lo-cep-balao.chama{animation:none}}
+	</style>
+	<script id="lo-cep-js">
+	(function () {
+		if (!window.jQuery) { return; }
+		var $ = window.jQuery;
+		var AJAX = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+		var cache = {};
+		var est = { billing: null, shipping: null };
+		var ultimo = { billing: '', shipping: '' };
+		var balaoVisto = false;
+
+		function el(id) { return document.getElementById(id); }
+		function dig(v) { return String(v || '').replace(/\D/g, ''); }
+		function fmt(d) { return d.length === 8 ? d.slice(0, 5) + '-' + d.slice(5) : d; }
+		function txt(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+		var FORA = ['rua','r','avenida','av','ave','travessa','tv','trav','alameda','al','estrada','est','rodovia','rod','praca','pc','pca','largo','lgo','via','viela','servidao','beco','vila','quadra','qd','de','da','do','das','dos','e'];
+		function nucleo(s) { return txt(String(s || '').replace(/\s+-\s+.*$/, '')).split(' ').filter(function (p) { return p && FORA.indexOf(p) < 0; }); }
+		function ruaOk(a, b) {
+			var x = nucleo(a), y = nucleo(b);
+			if (!x.length || !y.length) { return true; }
+			var n = y.filter(function (p) { return x.indexOf(p) >= 0; }).length;
+			return n >= Math.max(1, Math.ceil(y.length / 2));
+		}
+		function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+		function status(p, campo, tipo, html) {
+			var inp = el(p + '_' + campo);
+			if (!inp) { return; }
+			var row = inp.closest('.form-row') || inp.parentNode;
+			var s = row.querySelector('.lo-cep-status');
+			if (!s) {
+				s = document.createElement('div');
+				s.className = 'lo-cep-status';
+				s.setAttribute('role', 'status');
+				s.setAttribute('aria-live', 'polite');
+				(inp.closest('.woocommerce-input-wrapper') || inp).insertAdjacentElement('afterend', s);
+			}
+			s.className = 'lo-cep-status' + (tipo ? ' on ' + tipo : '');
+			s.innerHTML = html || '';
+			if (campo === 'postcode') {
+				row.classList.toggle('woocommerce-invalid', tipo === 'erro');
+				row.classList.toggle('woocommerce-validated', tipo === 'ok');
+			}
+		}
+
+		function travar(p, sim) {
+			var c = el(p + '_city');
+			if (c) { c.readOnly = !!sim; c.classList.toggle('lo-cep-travado', !!sim); }
+		}
+
+		function ajustar(p) {
+			var i = est[p];
+			if (!i || i.status !== 'ok') { travar(p, false); return; }
+			var c = el(p + '_city'), u = el(p + '_state'), r = el(p + '_address_1'), b = el(p + '_neighborhood');
+			if (r && !r.value.trim() && i.rua) { r.value = i.rua; $(r).trigger('change'); }
+			if (b && !b.value.trim() && i.bairro) { b.value = i.bairro; $(b).trigger('change'); }
+			if (c && txt(c.value) !== txt(i.cidade)) { c.value = i.cidade; $(c).trigger('change'); }
+			if (u && String(u.value).toUpperCase() !== i.uf) { $(u).val(i.uf).trigger('change'); }
+			travar(p, true);
+			conferirRua(p);
+		}
+
+		function conferirRua(p) {
+			var i = est[p], r = el(p + '_address_1');
+			if (!r) { return; }
+			if (i && i.status === 'ok' && i.rua && r.value.trim() && !ruaOk(r.value, i.rua)) {
+				status(p, 'address_1', 'aviso', 'O CEP ' + esc(fmt(i.cep)) + ' é da <strong>' + esc(i.rua) + '</strong>. Confira se a rua ou o CEP estão certos.');
+			} else {
+				status(p, 'address_1', '', '');
+			}
+			balao();
+		}
+
+		function verificar(p, forcar) {
+			var inp = el(p + '_postcode');
+			if (!inp) { return; }
+			var pais = el(p + '_country');
+			if (pais && pais.value && pais.value !== 'BR') { est[p] = null; status(p, 'postcode', '', ''); travar(p, false); balao(); return; }
+			var d = dig(inp.value);
+			if (d.length < 8) {
+				ultimo[p] = '';
+				est[p] = d.length ? { status: 'curto' } : null;
+				travar(p, false);
+				status(p, 'postcode', forcar && d.length ? 'erro' : '', forcar && d.length ? 'O CEP precisa ter 8 números.' : '');
+				balao();
+				return;
+			}
+			if (d.length > 8) { est[p] = { status: 'invalido' }; status(p, 'postcode', 'erro', 'O CEP precisa ter 8 números.'); balao(); return; }
+			if (d === ultimo[p] && !forcar) { return; }
+			ultimo[p] = d;
+			if (cache[d]) { aplicar(p, d, cache[d]); return; }
+			est[p] = { status: 'buscando', cep: d };
+			status(p, 'postcode', 'busca', 'Verificando o CEP…');
+			$.ajax({ url: AJAX, data: { action: 'lo_cep', cep: d }, dataType: 'json', timeout: 12000 })
+				.done(function (r) { if (r && r.status !== 'indisponivel') { cache[d] = r; } aplicar(p, d, r || { status: 'indisponivel' }); })
+				.fail(function () { aplicar(p, d, { status: 'indisponivel' }); });
+		}
+
+		function aplicar(p, d, r) {
+			if (dig((el(p + '_postcode') || {}).value) !== d) { return; }
+			est[p] = $.extend({ cep: d }, r);
+			if (r.status === 'ok') {
+				status(p, 'postcode', 'ok', 'CEP de <strong>' + esc(r.cidade) + '/' + esc(r.uf) + '</strong>' + (r.rua ? ' · ' + esc(r.rua) + (r.bairro ? ', ' + esc(r.bairro) : '') : ''));
+				setTimeout(function () { ajustar(p); }, 900);
+			} else if (r.status === 'invalido') {
+				travar(p, false);
+				status(p, 'postcode', 'erro', 'Não encontramos esse CEP. Confira o número, um dígito trocado faz a encomenda ir para outro lugar.');
+			} else {
+				travar(p, false);
+				status(p, 'postcode', '', '');
+			}
+			balao();
+		}
+
+		function alvo() {
+			var cb = el('ship-to-different-address-checkbox');
+			return cb && cb.checked ? 'shipping' : 'billing';
+		}
+
+		function val(p, c) { var e = el(p + '_' + c); return e ? String(e.value || '').trim() : ''; }
+
+		function balao() {
+			var po = document.querySelector('#payment .place-order') || (el('place_order') || {}).parentNode;
+			if (!po) { return; }
+			var b = document.querySelector('.lo-cep-balao');
+			var p = alvo(), i = est[p];
+			if (!i || (i.status !== 'ok' && i.status !== 'indisponivel')) {
+				if (b) { b.remove(); }
+				return;
+			}
+			if (!b) {
+				b = document.createElement('div');
+				b.className = 'lo-cep-balao';
+				b.setAttribute('role', 'note');
+				if (balaoVisto) { b.style.animation = 'none'; }
+				balaoVisto = true;
+				po.insertBefore(b, po.firstChild);
+			} else if (b.parentNode !== po) {
+				po.insertBefore(b, po.firstChild);
+			}
+			var rua = val(p, 'address_1'), num = val(p, 'number'), comp = val(p, 'address_2'), bai = val(p, 'neighborhood'), cid = val(p, 'city');
+			var ufEl = el(p + '_state'), uf = ufEl ? String(ufEl.value || '') : '';
+			var nome = (val(p, 'first_name') + ' ' + val(p, 'last_name')).trim();
+			var l1 = [rua + (num ? ', ' + num : ''), comp].filter(Boolean).join(' – ');
+			var l2 = [bai, cid + (uf ? '/' + uf : '')].filter(Boolean).join(' – ');
+			var difRua = i.status === 'ok' && i.rua && rua && !ruaOk(rua, i.rua);
+			var falta = !rua || !num || !cid;
+			b.classList.toggle('alerta', difRua || falta);
+			b.innerHTML = '<span class="lo-cep-ico" aria-hidden="true">' + (difRua || falta ? '!' : '📦') + '</span>' +
+				'<strong>' + (difRua ? 'A rua não confere com o CEP' : (falta ? 'Falta completar o endereço' : 'Confira se o endereço está certinho')) + '</strong>' +
+				'<span class="lo-cep-end">' + (nome ? esc(nome) + '<br>' : '') + esc(l1 || '(rua e número)') + '<br>' + esc(l2) + '<br>CEP ' + esc(fmt(dig(val(p, 'postcode')))) + '</span>' +
+				'<small>' + (difRua ? 'O CEP ' + esc(fmt(i.cep)) + ' é da ' + esc(i.rua) + '. ' : '') + 'É para esse endereço que vamos enviar o seu pedido. Se algo estiver errado, <a data-lo-cep-ir>corrija antes de finalizar</a>.</small>';
+		}
+
+		$(document.body).on('click', '[data-lo-cep-ir]', function (e) {
+			e.preventDefault();
+			var p = alvo(), c = el(p + '_postcode');
+			if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { c.focus({ preventScroll: true }); }, 400); }
+		});
+
+		['billing', 'shipping'].forEach(function (p) {
+			$(document.body).on('input change', '#' + p + '_postcode', function () { verificar(p, false); });
+			$(document.body).on('blur', '#' + p + '_postcode', function () { verificar(p, true); });
+			$(document.body).on('input change blur', '#' + p + '_address_1', function () { conferirRua(p); });
+			$(document.body).on('input change', '#' + p + '_number, #' + p + '_address_2, #' + p + '_neighborhood, #' + p + '_first_name, #' + p + '_last_name', balao);
+			$(document.body).on('change', '#' + p + '_state', function () {
+				var i = est[p];
+				if (i && i.status === 'ok' && String(this.value).toUpperCase() !== i.uf) { $(this).val(i.uf).trigger('change'); }
+				balao();
+			});
+			$(document.body).on('change', '#' + p + '_country', function () { verificar(p, true); });
+		});
+		$(document.body).on('change', '#ship-to-different-address-checkbox', function () { verificar(alvo(), true); balao(); });
+		$(document.body).on('updated_checkout', balao);
+
+		$('form.checkout').on('checkout_place_order', function () {
+			var p = alvo(), i = est[p];
+			if (i && (i.status === 'invalido' || i.status === 'curto')) {
+				status(p, 'postcode', 'erro', i.status === 'curto' ? 'O CEP precisa ter 8 números.' : 'Não encontramos esse CEP. Confira o número antes de finalizar.');
+				var c = el(p + '_postcode');
+				if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+				return false;
+			}
+			var b = document.querySelector('.lo-cep-balao');
+			if (b) { b.classList.remove('chama'); void b.offsetWidth; b.classList.add('chama'); }
+			return true;
+		});
+
+		verificar('billing', false);
+		verificar('shipping', false);
+	})();
+	</script>
+	<?php
+}, 35 );
