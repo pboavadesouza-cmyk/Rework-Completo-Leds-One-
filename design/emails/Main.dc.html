@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pedido recebido</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#397e26}a:hover{color:#092b1e}
+</style>
+</helmet>
+<div style="width: 680px; height: 1760px; box-sizing: border-box; padding: 40px; background: #eef2ea; font-family: 'DM Sans', Arial, sans-serif; color: #173526">
+<div style="width: 600px; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e3eae3">
+
+<div style="background: #092b1e; padding: 28px 40px; display: flex; align-items: center; justify-content: space-between">
+<img src="img/logo-email.png" alt="LEDS ONE" style="display: block; width: 140px; height: auto">
+<div style="text-align: right">
+<div style="color: #b9c9be; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase">Pedido</div>
+<div style="color: #ffffff; font-family: Manrope, Arial, sans-serif; font-weight: 800; font-size: 20px">#4127</div>
+</div>
+</div>
+<div style="height: 4px; background: {{accent}}"></div>
+
+<div style="padding: 40px 40px 8px">
+<div style="display: inline-flex; align-items: center; gap: 8px; background: #eef8e3; color: #1f5a12; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+Pagamento confirmado
+</div>
+<h1 style="margin: 20px 0 12px; font-family: Manrope, Arial, sans-serif; font-weight: 800; font-size: 30px; line-height: 1.2; color: #092b1e">Recebemos seu pedido, Rafael!</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4e5b52">Seu pagamento via Pix foi aprovado e já estamos separando os produtos. Assim que o pedido for postado, você recebe o código de rastreio por aqui.</p>
+</div>
+
+<div style="padding: 32px 40px 8px">
+<div style="display: flex; align-items: flex-start">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="width: 32px; height: 32px; border-radius: 50%; background: #397e26; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></div>
+<div style="font-size: 13px; font-weight: 700; color: #092b1e">Recebido</div>
+</div>
+<div style="flex: 1; height: 3px; background: #397e26; margin-top: 15px"></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="width: 32px; height: 32px; border-radius: 50%; background: {{accent}}; border: 4px solid #d8f2bd; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><div style="width: 10px; height: 10px; border-radius: 50%; background: #092b1e"></div></div>
+<div style="font-size: 13px; font-weight: 700; color: #092b1e">Em separação</div>
+</div>
+<div style="flex: 1; height: 3px; background: #e3eae3; margin-top: 15px"></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="width: 32px; height: 32px; border-radius: 50%; background: #ffffff; border: 2px solid #cfd9d0; box-sizing: border-box"></div>
+<div style="font-size: 13px; color: #5d6a61">Enviado</div>
+</div>
+<div style="flex: 1; height: 3px; background: #e3eae3; margin-top: 15px"></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="width: 32px; height: 32px; border-radius: 50%; background: #ffffff; border: 2px solid #cfd9d0; box-sizing: border-box"></div>
+<div style="font-size: 13px; color: #5d6a61">Entregue</div>
+</div>
+</div>
+</div>
+
+<div style="padding: 32px 40px 40px">
+<a href="#" style="display: inline-block; background: #397e26; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 16px; padding: 15px 28px; border-radius: 10px">Acompanhar meu pedido</a>
+</div>
+
+<div style="height: 1px; background: #e3eae3; margin: 0 40px"></div>
+
+<div style="padding: 36px 40px 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: Manrope, Arial, sans-serif; font-weight: 800; font-size: 20px; color: #092b1e">Resumo do pedido</h2>
+<div style="font-size: 14px; color: #5d6a61">22/10/2026</div>
+</div>
+
+<div style="margin-top: 20px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #edf1ec">
+<div style="width: 64px; height: 64px; border-radius: 10px; border: 1px solid #e3eae3; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><img src="img/modulo.webp" alt="Módulo Z3U" style="width: 56px; height: 56px; object-fit: contain"></div>
+<div style="flex: 1">
+<div style="font-size: 15px; font-weight: 700; line-height: 1.35; color: #173526">Módulo de LED Samsung INTERONE Z3U 12V 1,2W 200°</div>
+<div style="font-size: 13px; color: #5d6a61; margin-top: 4px">Branco frio · 500 unidades</div>
+</div>
+<div style="font-size: 15px; font-weight: 700; color: #173526; white-space: nowrap">R$ 1.145,00</div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #edf1ec">
+<div style="width: 64px; height: 64px; border-radius: 10px; border: 1px solid #e3eae3; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><img src="img/fonte.webp" alt="Fonte blindada" style="width: 56px; height: 56px; object-fit: contain"></div>
+<div style="flex: 1">
+<div style="font-size: 15px; font-weight: 700; line-height: 1.35; color: #173526">Fonte Blindada INTERONE 220V 12V 300W IP68</div>
+<div style="font-size: 13px; color: #5d6a61; margin-top: 4px">2 unidades</div>
+</div>
+<div style="font-size: 15px; font-weight: 700; color: #173526; white-space: nowrap">R$ 500,20</div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #edf1ec">
+<div style="width: 64px; height: 64px; border-radius: 10px; border: 1px solid #e3eae3; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><img src="img/fita.webp" alt="Fita de LED sequencial" style="width: 56px; height: 56px; object-fit: contain"></div>
+<div style="flex: 1">
+<div style="font-size: 15px; font-weight: 700; line-height: 1.35; color: #173526">Fita de LED sequencial 5 m 24V 15W/m IP68</div>
+<div style="font-size: 13px; color: #5d6a61; margin-top: 4px">1 unidade</div>
+</div>
+<div style="font-size: 15px; font-weight: 700; color: #173526; white-space: nowrap">R$ 229,90</div>
+</div>
+</div>
+
+<div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<div style="display: flex; justify-content: space-between; color: #4e5b52"><span>Subtotal</span><span>R$ 1.875,10</span></div>
+<div style="display: flex; justify-content: space-between; color: #4e5b52"><span>Desconto (cupom INTERONE10)</span><span style="color: #2f6b1f; font-weight: 700">− R$ 187,51</span></div>
+<div style="display: flex; justify-content: space-between; color: #4e5b52"><span>Frete · Correios SEDEX</span><span>R$ 68,40</span></div>
+<div style="display: flex; justify-content: space-between; color: #4e5b52"><span>Pagamento</span><span>Pix</span></div>
+</div>
+<div style="margin-top: 18px; background: #f3f6f0; border-radius: 12px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: Manrope, Arial, sans-serif; font-weight: 800; font-size: 17px; color: #092b1e">Total</span>
+<span style="font-family: Manrope, Arial, sans-serif; font-weight: 800; font-size: 24px; color: #092b1e">R$ 1.755,99</span>
+</div>
+</div>
+
+<div style="padding: 32px 40px 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<div>
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5d6a61">Entrega</div>
+<div style="margin-top: 10px; font-size: 14px; line-height: 1.6; color: #173526">Rafael Souza<br>Rua das Palmeiras, 410<br>Centro · Londrina - PR<br>86010-000</div>
+</div>
+<div>
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5d6a61">Cobrança</div>
+<div style="margin-top: 10px; font-size: 14px; line-height: 1.6; color: #173526">Rafael Souza<br>(43) 99999-0000<br>rafael@exemplo.com.br</div>
+</div>
+</div>
+
+<div style="margin: 32px 40px 40px; border: 1px solid #e3eae3; border-radius: 12px; padding: 22px 24px; display: flex; gap: 16px; align-items: flex-start">
+<div style="width: 40px; height: 40px; border-radius: 10px; background: #eef8e3; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f6b1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg></div>
+<div>
+<div style="font-weight: 700; font-size: 15px; color: #092b1e">Dúvidas sobre o pedido?</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.6; color: #4e5b52">Fale com a gente pelo WhatsApp <a href="#" style="font-weight: 700">(44) 99760-7637</a>, de segunda a sexta, das 8h às 18h.</div>
+</div>
+</div>
+
+<div style="background: #092b1e; padding: 28px 40px; color: #b9c9be; font-size: 13px; line-height: 1.7">
+<div style="color: #ffffff; font-weight: 700; font-size: 14px">LEDS ONE · Distribuidores exclusivos INTERONE</div>
+<div>Zona 7 · Maringá - PR · <a href="#" style="color: #9ee35d">ledsone.com.br</a></div>
+<div style="margin-top: 10px; font-size: 12px; color: #9fb3a5">Você recebeu este e-mail porque fez um pedido na LEDS ONE.</div>
+</div>
+
+</div>
+<div style="width: 600px; margin-top: 48px; text-align: center; font-size: 10px; color: #66756b">Design e desenvolvimento por <a href="mailto:pboavadesouza@gmail.com" style="color: #66756b; text-decoration: underline">Paulo Sergio</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#9ee35d","options":["#9ee35d","#82c341","#397e26"]},"$preview":{"width":680,"height":1760}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#9ee35d' };
+}
+}
+</script>
+</body>
+</html>

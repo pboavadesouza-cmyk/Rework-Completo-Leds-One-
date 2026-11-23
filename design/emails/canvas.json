@@ -1,0 +1,60 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Entregue.dc.html": {
+      "h": 1440,
+      "title": "Pedido entregue",
+      "w": 680,
+      "x": 1520,
+      "y": 0
+    },
+    "Enviado.dc.html": {
+      "h": 1440,
+      "title": "Pedido em transporte (Correios)",
+      "w": 680,
+      "x": 760,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 1760,
+      "title": "Pedido recebido (processando)",
+      "w": 680,
+      "x": 0,
+      "y": 0
+    },
+    "Mobile.dc.html": {
+      "h": 2080,
+      "title": "Pedido recebido no celular",
+      "w": 390,
+      "x": 2280,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-22T12:20:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "titulo": {
+      "kind": "title1",
+      "maxW": 2670,
+      "text": "E-mails da loja — novo visual",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Enviado.dc.html",
+    "Entregue.dc.html",
+    "Mobile.dc.html"
+  ],
+  "pages": [],
+  "title": "E-mails LEDS ONE"
+}
