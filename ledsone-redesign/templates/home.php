@@ -48,6 +48,14 @@ $lo_slides = array(
 	array( 'type' => 'product', 'link' => $lo_z3u_link( '170' ), 'price' => $lo_display_price( $lo_z3u['170'] ), 'img' => lo_rd_img( 'z3u-170' ), 'label' => 'INTERONE / Z3U 170°', 'eyebrow' => 'ϟ &nbsp; TECNOLOGIA COREANA PARA SUAS IDEIAS', 'title' => 'Mais ângulo. <br><em>Mais <br>possibilidades.</em>', 'text' => 'Conheça o módulo Samsung INTERONE Z3U 170° e encontre a solução para sua próxima comunicação visual.', 'cta' => 'Conhecer o Z3U 170°', 'specs' => array( '170°' => 'Ângulo de luz', '12V' => 'Alimentação', '0,72W' => 'Potência' ), 'word' => 'LUZ SEM <br>LIMITES.' ),
 	array( 'type' => 'product', 'link' => $lo_z3u_link( '180' ), 'price' => $lo_display_price( $lo_z3u['180'] ), 'img' => lo_rd_img( 'z3u-180' ), 'label' => 'INTERONE / Z3U 180°', 'eyebrow' => 'ϟ &nbsp; DESTAQUE SUA MARCA COM INTERONE', 'title' => 'Tecnologia <br>original. <br><em>Presença real.</em>', 'text' => 'Módulo Samsung INTERONE Z3U 180°: 1,2W de potência para fazer parte do seu próximo projeto.', 'cta' => 'Conhecer o Z3U 180°', 'specs' => array( '180°' => 'Ângulo de luz', '12V' => 'Alimentação', '1,2W' => 'Potência' ), 'word' => 'DEIXE SUA <br>MARCA.' ),
 );
+$lo_bonus = function_exists( 'lo_rd_bonus' ) ? lo_rd_bonus() : array( 'on' => false, 'ids' => array() );
+if ( $lo_bonus['on'] && $lo_bonus['ids'] ) {
+	$lo_bonus_p = wc_get_product( $lo_bonus['ids'][0] );
+	if ( $lo_bonus_p ) {
+		$lo_bonus_img = $lo_bonus_p->get_image_id() ? wp_get_attachment_image_url( $lo_bonus_p->get_image_id(), 'large' ) : '';
+		array_unshift( $lo_slides, array( 'type' => 'bonus', 'link' => $lo_bonus_p->get_permalink(), 'img' => $lo_bonus_img ? $lo_bonus_img : wc_placeholder_img_src( 'large' ), 'label' => 'Black Friday: bônus no Módulo Chocolate', 'b' => $lo_bonus ) );
+	}
+}
 $lo_total_slides  = count( $lo_slides );
 $lo_allowed_title = array( 'br' => array(), 'em' => array() );
 
@@ -59,6 +67,11 @@ $lo_products = wc_get_products( array(
 	'order'      => 'DESC',
 ) );
 usort( $lo_products, function ( $a, $b ) {
+	$lo_ta = function_exists( 'lo_rd_bonus_topo' ) && lo_rd_bonus_topo( $a ) ? 0 : 1;
+	$lo_tb = function_exists( 'lo_rd_bonus_topo' ) && lo_rd_bonus_topo( $b ) ? 0 : 1;
+	if ( $lo_ta !== $lo_tb ) {
+		return $lo_ta - $lo_tb;
+	}
 	return (int) ! $a->is_in_stock() - (int) ! $b->is_in_stock();
 } );
 
@@ -103,6 +116,37 @@ usort( $lo_products, function ( $a, $b ) {
 						<span class="lo-ticket-footer">VÁLIDO NA PRIMEIRA COMPRA</span>
 					</div>
 					<span class="lo-coupon-spark lo-spark-one" aria-hidden="true">✳</span><span class="lo-coupon-spark lo-spark-two" aria-hidden="true">✦</span>
+				</div>
+			</article>
+			<?php elseif ( 'bonus' === $s['type'] ) : $lo_b = $s['b']; ?>
+			<article class="lo-slide lo-slide-0 lo-bonus-slide<?php echo 0 === $i ? ' lo-active' : ''; ?>" aria-label="<?php echo esc_attr( ( $i + 1 ) . ' de ' . $lo_total_slides . ': ' . $s['label'] ); ?>"<?php echo $i ? ' hidden' : ''; ?>>
+				<div class="lo-hero-grid"></div>
+				<div class="lo-slide-copy">
+					<div class="lo-eyebrow">🎁&nbsp; BLACK FRIDAY · BÔNUS NO MÓDULO CHOCOLATE</div>
+					<<?php echo $tag; ?>>Leve Chocolate. <br><em class="lo-bonus-neon">Ganhe até <br><?php echo esc_html( lo_rd_bonus_valor( $lo_b['f2v'] ) ); ?>.</em></<?php echo $tag; ?>>
+					<p><?php echo wp_kses( sprintf( 'Comprando %s Módulos Chocolate, você ganha um <strong>cupom de %s</strong>. Comprando %s, o <strong>cupom é de %s</strong>. Use em qualquer produto da loja, e ele chega na hora no seu e-mail.', esc_html( lo_rd_bonus_qtd( $lo_b['f1q'] ) ), esc_html( lo_rd_bonus_valor( $lo_b['f1v'] ) ), esc_html( lo_rd_bonus_qtd( $lo_b['f2q'] ) ), esc_html( lo_rd_bonus_valor( $lo_b['f2v'] ) ) ), array( 'strong' => array() ) ); ?></p>
+					<div class="lo-hero-ctas">
+						<a class="lo-button lo-leaf" href="<?php echo esc_url( $s['link'] ); ?>">Quero meu bônus <?php echo lo_rd_icon( 'arrow' ); ?></a>
+					</div>
+					<div class="lo-hero-specs">
+						<span><b><?php echo esc_html( lo_rd_bonus_qtd( $lo_b['f1q'] ) ); ?> un.</b><?php echo esc_html( lo_rd_bonus_valor( $lo_b['f1v'] ) ); ?> de bônus</span>
+						<span><b><?php echo esc_html( lo_rd_bonus_qtd( $lo_b['f2q'] ) ); ?> un.</b><?php echo esc_html( lo_rd_bonus_valor( $lo_b['f2v'] ) ); ?> de bônus</span>
+						<span><b>Sem validade</b>Enquanto durar o estoque</span>
+					</div>
+				</div>
+				<div class="lo-hero-visual">
+					<div class="lo-orbital"></div>
+					<div class="lo-hero-word" aria-hidden="true">BÔNUS <br>CHOCOLATE.</div>
+					<div class="lo-product-stage">
+						<div class="lo-stage-label"><i class="lo-status-dot"></i> BLACK FRIDAY LEDS ONE</div>
+						<img src="<?php echo esc_url( $s['img'] ); ?>" alt="Módulo Chocolate INTERONE K3C" loading="lazy">
+						<div class="lo-stage-bottom"><span>INTERONE / CHOCOLATE K3C</span><?php echo lo_rd_icon( 'bolt' ); ?></div>
+					</div>
+					<div class="lo-floating-spec"><span>✓</span><div>Qualquer tonalidade conta<small>3000K, 6500K, 9000K e verde somam no pedido</small></div></div>
+					<div class="lo-price-float lo-bonus-float">
+						<small>Ganhe até</small><b><?php echo esc_html( lo_rd_bonus_valor( $lo_b['f2v'] ) ); ?></b>
+						<a href="<?php echo esc_url( $s['link'] ); ?>">Quero meu bônus ↗</a>
+					</div>
 				</div>
 			</article>
 			<?php else : ?>
