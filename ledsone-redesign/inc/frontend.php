@@ -1337,6 +1337,28 @@ function lo_rd_bf_insere_slide() {
 			});
 			pontos.insertAdjacentHTML('afterbegin', '<button type="button" data-go="0" aria-label="Destaque 1: Black Friday LEDS ONE" aria-current="true"></button>');
 		}
+		var bonus = lista.querySelector('.lo-bonus-slide');
+		if (bonus && lista.firstElementChild !== bonus) {
+			var primeiro = lista.firstElementChild;
+			var rotPrimeiro = (primeiro.getAttribute('aria-label') || '').replace(/^\d+ de \d+/, '2 de ' + total);
+			var rotBonus = (bonus.getAttribute('aria-label') || '').replace(/^\d+ de \d+/, '1 de ' + total);
+			lista.insertBefore(bonus, primeiro);
+			primeiro.hidden = true;
+			primeiro.classList.remove('lo-active');
+			primeiro.setAttribute('aria-label', rotPrimeiro);
+			bonus.hidden = false;
+			bonus.classList.add('lo-active');
+			bonus.setAttribute('aria-label', rotBonus);
+			if (pontos) {
+				var bot = pontos.querySelectorAll('[data-go]');
+				if (bot.length > 1) {
+					var r0 = bot[0].getAttribute('aria-label') || '';
+					var r1 = bot[1].getAttribute('aria-label') || '';
+					bot[0].setAttribute('aria-label', r1.replace(/^Destaque \d+/, 'Destaque 1'));
+					bot[1].setAttribute('aria-label', r0.replace(/^Destaque \d+/, 'Destaque 2'));
+				}
+			}
+		}
 		lista.classList.add('lo-bf-pronto');
 	})();
 	</script>
@@ -1811,3 +1833,61 @@ add_action( 'wp_footer', function () {
 	</script>
 	<?php
 }, 30 );
+
+add_filter( 'posts_clauses', function ( $clauses, $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! function_exists( 'lo_rd_bonus' ) ) {
+		return $clauses;
+	}
+	$loja = $q->is_post_type_archive( 'product' ) || $q->is_tax( array( 'product_cat', 'product_tag' ) ) || ( $q->is_search() && in_array( 'product', (array) $q->get( 'post_type' ), true ) );
+	if ( ! $loja ) {
+		return $clauses;
+	}
+	$ordem = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : '';
+	if ( '' !== $ordem && 'menu_order' !== $ordem && 'popularity' !== $ordem ) {
+		return $clauses;
+	}
+	$bonus = lo_rd_bonus();
+	if ( ! $bonus['on'] || ! $bonus['ids'] ) {
+		return $clauses;
+	}
+	global $wpdb;
+	$ids   = array();
+	foreach ( array_reverse( $bonus['ids'] ) as $pid ) {
+		$p = wc_get_product( $pid );
+		if ( $p && $p->is_in_stock() ) {
+			$ids[] = (int) $pid;
+		}
+	}
+	if ( ! $ids ) {
+		return $clauses;
+	}
+	$campo              = 'FIELD(' . $wpdb->posts . '.ID,' . implode( ',', $ids ) . ') DESC';
+	$clauses['orderby'] = $clauses['orderby'] ? $campo . ', ' . $clauses['orderby'] : $campo;
+	return $clauses;
+}, 99, 2 );
+
+add_action( 'woocommerce_single_product_summary', function () {
+	global $product;
+	if ( ! function_exists( 'lo_rd_bonus_tem' ) || ! $product instanceof WC_Product || ! lo_rd_bonus_tem( $product->get_id() ) ) {
+		return;
+	}
+	$bonus = lo_rd_bonus();
+	?>
+	<div class="lo-scope lo-bonus-box" role="note" aria-label="Bônus Black Friday">
+		<?php echo lo_rd_bonus_selo(); ?>
+		<strong>Black Friday: ganhe até <?php echo esc_html( lo_rd_bonus_valor( $bonus['f2v'] ) ); ?> em bônus</strong>
+		<ul>
+			<li><b><?php echo esc_html( lo_rd_bonus_qtd( $bonus['f1q'] ) ); ?> un.</b><span><?php echo esc_html( lo_rd_bonus_valor( $bonus['f1v'] ) ); ?> de bônus</span></li>
+			<li><b><?php echo esc_html( lo_rd_bonus_qtd( $bonus['f2q'] ) ); ?> un.</b><span><?php echo esc_html( lo_rd_bonus_valor( $bonus['f2v'] ) ); ?> de bônus</span></li>
+		</ul>
+		<p>O bônus vale para qualquer outro produto da loja. As cores somam no mesmo pedido, e o cupom chega no e-mail de confirmação da compra. Sem validade, enquanto durar o estoque.</p>
+	</div>
+	<?php
+}, 11 );
+
+add_action( 'wp_head', function () {
+	if ( is_admin() || ! function_exists( 'lo_rd_bonus' ) || ! lo_rd_bonus()['on'] ) {
+		return;
+	}
+	echo '<style id="lo-bonus-css">.lo-product-top{position:relative}.lo-bonus-selo{position:absolute;left:10px;bottom:10px;z-index:4;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,#e01b30,#a50f1f);color:#fff;font-size:11px;font-weight:800;line-height:1.1;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 0 rgba(224,27,48,.6);animation:lo-bonus-pulsa 1.6s ease-out infinite}.lo-bonus-selo i{font-style:normal}.lo-bonus-selo b{color:#ffe4a1;font-weight:900}@keyframes lo-bonus-pulsa{0%{box-shadow:0 0 0 0 rgba(224,27,48,.65);transform:scale(1)}45%{transform:scale(1.07)}70%{box-shadow:0 0 0 12px rgba(224,27,48,0)}100%{box-shadow:0 0 0 0 rgba(224,27,48,0);transform:scale(1)}}.lo-bonus-box{margin:14px 0 18px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#0b0b0c,#17171a);border:1px solid rgba(242,193,78,.45);color:#fff}.lo-bonus-box .lo-bonus-selo{position:static;margin-bottom:10px}.lo-bonus-box strong{display:block;font-size:17px;line-height:1.3;color:#ffe4a1;margin-bottom:10px}.lo-bonus-box ul{list-style:none;margin:0 0 10px;padding:0;display:flex;gap:10px;flex-wrap:wrap}.lo-bonus-box li{flex:1 1 140px;padding:10px 12px;border-radius:12px;background:rgba(242,193,78,.12);border:1px solid rgba(242,193,78,.3)}.lo-bonus-box li b{display:block;font-size:18px;color:#f2c14e}.lo-bonus-box li span{font-size:13px;color:#fff}.lo-bonus-box p{margin:0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.82)}.lo-bonus-float{animation:lo-bonus-flutua 2.4s ease-in-out infinite}.lo-bonus-float b{font-size:2.4em}@keyframes lo-bonus-flutua{0%,100%{box-shadow:0 18px 40px rgba(242,193,78,.25)}50%{box-shadow:0 18px 60px rgba(242,193,78,.6)}}.lo-bonus-neon{color:#ffe9a8!important;text-shadow:0 0 3px #fff6d6,0 0 9px #f2c14e,0 0 20px #f2c14e,0 0 40px #e0a526,0 0 70px #c98a12;animation:lo-bonus-neon 2.2s ease-in-out infinite}@keyframes lo-bonus-neon{0%,100%{opacity:1;text-shadow:0 0 3px #fff6d6,0 0 9px #f2c14e,0 0 20px #f2c14e,0 0 40px #e0a526,0 0 70px #c98a12}50%{opacity:.88;text-shadow:0 0 2px #fff6d6,0 0 5px #f2c14e,0 0 10px #f2c14e,0 0 18px #e0a526,0 0 28px #c98a12}52%{opacity:.7}54%{opacity:.95}}@media (prefers-reduced-motion:reduce){.lo-bonus-selo,.lo-bonus-float,.lo-bonus-neon{animation:none}}</style>' . "\n";
+}, 45 );
