@@ -329,7 +329,7 @@ function lo_rd_product_card( WC_Product $product, $index = 0 ) {
 		data-discount="<?php echo (int) $discount; ?>"
 		data-order="<?php echo (int) $index; ?>">
 		<div class="lo-product-top">
-			<?php echo $badge; ?>
+			<?php echo $badge . ( lo_rd_bonus_tem( $id ) ? lo_rd_bonus_selo() : '' ); ?>
 			<a href="<?php echo esc_url( $link ); ?>" class="lo-product-media" tabindex="-1" aria-hidden="true"><?php echo wp_kses_post( $image ); ?></a>
 		</div>
 		<div class="lo-product-content">
@@ -355,4 +355,64 @@ function lo_rd_cart_total_html() {
 function lo_rd_wishlist_url() {
 	$page_id = (int) get_option( 'wcboost_wishlist_page_id' );
 	return $page_id ? get_permalink( $page_id ) : '';
+}
+
+function lo_rd_bonus() {
+	static $bonus = null;
+	if ( null !== $bonus ) {
+		return $bonus;
+	}
+	$bonus = array( 'on' => false, 'ids' => array(), 'f1q' => 800, 'f1v' => 200, 'f2q' => 1600, 'f2v' => 500 );
+	if ( ! class_exists( 'LedsOne_Bonus_BF' ) || ! is_callable( array( 'LedsOne_Bonus_BF', 'settings' ) ) ) {
+		return $bonus;
+	}
+	$s = LedsOne_Bonus_BF::settings();
+	if ( 'yes' !== ( isset( $s['ativo'] ) ? $s['ativo'] : '' ) ) {
+		return $bonus;
+	}
+	$ids = array_values( array_filter( array_map( 'absint', preg_split( '/[\s,]+/', (string) ( isset( $s['produtos'] ) ? $s['produtos'] : '' ) ) ) ) );
+	if ( ! $ids ) {
+		$ids = get_transient( 'lo_rd_bonus_ids' );
+		if ( ! is_array( $ids ) ) {
+			$ids = array();
+			foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 's' => 'chocolate', 'fields' => 'ids', 'numberposts' => 50, 'suppress_filters' => true ) ) as $pid ) {
+				if ( false !== stripos( get_the_title( $pid ), 'chocolate' ) ) {
+					$ids[] = (int) $pid;
+				}
+			}
+			set_transient( 'lo_rd_bonus_ids', $ids, HOUR_IN_SECONDS );
+		}
+	}
+	sort( $ids );
+	$bonus = array(
+		'on'  => (bool) $ids,
+		'ids' => array_values( array_unique( array_map( 'intval', $ids ) ) ),
+		'f1q' => (int) $s['faixa1_qtd'],
+		'f1v' => (float) $s['faixa1_valor'],
+		'f2q' => (int) $s['faixa2_qtd'],
+		'f2v' => (float) $s['faixa2_valor'],
+	);
+	return $bonus;
+}
+
+function lo_rd_bonus_tem( $product_id ) {
+	$bonus = lo_rd_bonus();
+	return $bonus['on'] && in_array( (int) $product_id, $bonus['ids'], true );
+}
+
+function lo_rd_bonus_topo( $product ) {
+	return $product instanceof WC_Product && $product->is_in_stock() && lo_rd_bonus_tem( $product->get_id() );
+}
+
+function lo_rd_bonus_valor( $valor ) {
+	return 'R$ ' . number_format( (float) $valor, 0, ',', '.' );
+}
+
+function lo_rd_bonus_qtd( $qtd ) {
+	return number_format( (int) $qtd, 0, ',', '.' );
+}
+
+function lo_rd_bonus_selo() {
+	$bonus = lo_rd_bonus();
+	return '<span class="lo-bonus-selo" title="' . esc_attr( sprintf( '%s un. = %s · %s un. = %s em bônus', lo_rd_bonus_qtd( $bonus['f1q'] ), lo_rd_bonus_valor( $bonus['f1v'] ), lo_rd_bonus_qtd( $bonus['f2q'] ), lo_rd_bonus_valor( $bonus['f2v'] ) ) ) . '"><i aria-hidden="true">🎁</i> Ganhe até <b>' . esc_html( lo_rd_bonus_valor( $bonus['f2v'] ) ) . '</b></span>';
 }
