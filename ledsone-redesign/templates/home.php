@@ -296,6 +296,30 @@ foreach ( array( 'Módulos' => 'Módulos', 'INTERONE' => 'INTERONE', 'Fitas' => 
 		<a class="lo-full-catalog" href="<?php echo esc_url( lo_rd_shop_link() ); ?>">Ver o catálogo completo por categoria <?php echo lo_rd_icon( 'arrow' ); ?></a>
 	</section>
 
+	<?php
+	$lo_offer_ids = function_exists( 'wc_get_product_ids_on_sale' ) ? array_map( 'absint', wc_get_product_ids_on_sale() ) : array();
+	$lo_offers    = $lo_offer_ids ? wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'visibility' => 'catalog', 'include' => $lo_offer_ids ) ) : array();
+	usort( $lo_offers, function ( $a, $b ) {
+		$lo_sa = (int) ! $a->is_in_stock();
+		$lo_sb = (int) ! $b->is_in_stock();
+		if ( $lo_sa !== $lo_sb ) {
+			return $lo_sa - $lo_sb;
+		}
+		return (int) lo_rd_discount_percent( $b ) - (int) lo_rd_discount_percent( $a );
+	} );
+	if ( $lo_offers ) :
+	?>
+	<section class="lo-catalog-section lo-offers-section lo-wrap" id="lo-ofertas" aria-label="Produtos em promoção">
+		<div class="lo-section-heading">
+			<div><div class="lo-eyebrow lo-green">ϟ OFERTAS LEDS ONE</div><h2>Em promoção agora<span class="lo-green-dot">.</span></h2></div>
+			<div class="lo-catalog-note"><?php echo esc_html( sprintf( _n( '%d produto', '%d produtos', count( $lo_offers ), 'ledsone-redesign' ), count( $lo_offers ) ) ); ?> <br><small>com preço reduzido</small></div>
+		</div>
+		<div class="lo-products lo-offers-grid">
+			<?php foreach ( $lo_offers as $n => $lo_offer ) { echo lo_rd_product_card( $lo_offer, $n ); } ?>
+		</div>
+	</section>
+	<?php endif; ?>
+
 	<section class="lo-feature-banners lo-wrap">
 		<a href="<?php echo esc_url( lo_rd_cat_link( 'mangueiras-led' ) ); ?>" class="lo-neon-banner lo-fx-card">
 			<span class="lo-fx-border" aria-hidden="true"></span><span class="lo-fx-grid" aria-hidden="true"></span><span class="lo-neon-glow" aria-hidden="true"></span>
