@@ -63,17 +63,45 @@ $lo_products = wc_get_products( array(
 	'status'     => 'publish',
 	'limit'      => -1,
 	'visibility' => 'catalog',
+	'category'   => array( 'modulos-de-led' ),
 	'orderby'    => 'popularity',
 	'order'      => 'DESC',
 ) );
-usort( $lo_products, function ( $a, $b ) {
-	$lo_ta = function_exists( 'lo_rd_bonus_topo' ) && lo_rd_bonus_topo( $a ) ? 0 : 1;
-	$lo_tb = function_exists( 'lo_rd_bonus_topo' ) && lo_rd_bonus_topo( $b ) ? 0 : 1;
-	if ( $lo_ta !== $lo_tb ) {
-		return $lo_ta - $lo_tb;
+$lo_products = array_values( array_filter( $lo_products, function ( $p ) {
+	return in_array( 'INTERONE', lo_rd_product_filters( $p ), true );
+} ) );
+$lo_pos = array();
+foreach ( $lo_products as $lo_n => $lo_p ) {
+	$lo_pos[ $lo_p->get_id() ] = $lo_n;
+}
+usort( $lo_products, function ( $a, $b ) use ( $lo_pos ) {
+	$lo_ca = false !== stripos( $a->get_name(), 'chocolate' );
+	$lo_cb = false !== stripos( $b->get_name(), 'chocolate' );
+	if ( $lo_ca !== $lo_cb ) {
+		return $lo_ca ? -1 : 1;
 	}
-	return (int) ! $a->is_in_stock() - (int) ! $b->is_in_stock();
+	if ( $lo_ca ) {
+		return $a->get_id() - $b->get_id();
+	}
+	$lo_sa = (int) ! $a->is_in_stock();
+	$lo_sb = (int) ! $b->is_in_stock();
+	if ( $lo_sa !== $lo_sb ) {
+		return $lo_sa - $lo_sb;
+	}
+	return $lo_pos[ $a->get_id() ] - $lo_pos[ $b->get_id() ];
 } );
+$lo_seen = array();
+foreach ( $lo_products as $lo_p ) {
+	foreach ( lo_rd_product_filters( $lo_p ) as $lo_f ) {
+		$lo_seen[ $lo_f ] = true;
+	}
+}
+$lo_filter_buttons = array( 'Todos' => 'Todos', 'Ofertas' => 'ϟ Ofertas' );
+foreach ( array( 'Módulos' => 'Módulos', 'INTERONE' => 'INTERONE', 'Fitas' => 'Fitas', 'Fontes' => 'Fontes', 'Neon' => 'Neon' ) as $lo_k => $lo_l ) {
+	if ( isset( $lo_seen[ $lo_k ] ) ) {
+		$lo_filter_buttons[ $lo_k ] = $lo_l;
+	}
+}
 
 ?><!doctype html>
 <html <?php language_attributes(); ?>>
@@ -247,7 +275,7 @@ usort( $lo_products, function ( $a, $b ) {
 		</div>
 		<div class="lo-catalog-toolbar">
 			<div class="lo-filters" role="group" aria-label="Filtrar produtos">
-				<?php foreach ( array( 'Todos' => 'Todos', 'Ofertas' => 'ϟ Ofertas', 'Módulos' => 'Módulos', 'INTERONE' => 'INTERONE', 'Fitas' => 'Fitas', 'Fontes' => 'Fontes', 'Neon' => 'Neon' ) as $key => $label ) : ?>
+				<?php foreach ( $lo_filter_buttons as $key => $label ) : ?>
 					<button type="button" data-filter="<?php echo esc_attr( $key ); ?>" aria-pressed="<?php echo 'Todos' === $key ? 'true' : 'false'; ?>"<?php echo 'Todos' === $key ? ' class="lo-selected"' : ''; ?>><?php echo esc_html( $label ); ?></button>
 				<?php endforeach; ?>
 			</div>
